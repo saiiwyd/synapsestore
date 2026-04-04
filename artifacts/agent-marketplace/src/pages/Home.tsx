@@ -140,7 +140,7 @@ function TopNav({ onNavigate, onSignIn }: { onNavigate: (v: View) => void; onSig
             src="/synapstore-logo-nobg.png"
             alt="Synapstore"
             className="object-contain"
-            style={{ height: 34, filter: "invert(1) drop-shadow(0 0 10px rgba(56,139,253,0.5))" }}
+            style={{ height: 46, filter: "invert(1) drop-shadow(0 0 10px rgba(56,139,253,0.5))", imageRendering: "crisp-edges" }}
           />
         </div>
 
