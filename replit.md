@@ -16,6 +16,16 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## AI Agent Marketplace
+
+Main artifact at `/` — a futuristic hackathon demo app with:
+- **Marketplace view**: Grid of AI agent cards (Refund Finder, Syllabus AI, etc.) with Hire modals
+- **Builder**: React Flow drag-and-drop visual workflow builder with Trigger/AI Logic/Action nodes
+- **My Agents**: Active and completed agent task tracker with status indicators
+- **Earnings**: NIT-Coin wallet and transaction history
+- **Tech**: React + Vite, Tailwind, Framer Motion, @xyflow/react, Shadcn UI, Lucide icons
+- **Theme**: GitHub Dark + Glassmorphism aesthetic
+
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
