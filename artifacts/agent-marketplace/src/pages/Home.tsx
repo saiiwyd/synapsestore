@@ -545,10 +545,11 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
   const textOpacity = useTransform(smoothProgress, [0.18, 0.55], [1, 0]);
   const textScale   = useTransform(smoothProgress, [0.2, 0.65], [1, 0.9]);
 
-  // Editor rises dramatically from far below — GitHub-style cover-up
-  const editorY       = useTransform(smoothProgress, [0.05, 0.72], [340, -80]);
-  const editorScale   = useTransform(smoothProgress, [0.05, 0.5],  [0.84, 1.01]);
-  const editorOpacity = useTransform(smoothProgress, [0.03, 0.22], [0, 1]);
+  // Editor rises dramatically from far below — GitHub 3D perspective unroll
+  const editorY        = useTransform(smoothProgress, [0.05, 0.72], [340, -80]);
+  const editorScale    = useTransform(smoothProgress, [0.05, 0.5],  [0.88, 1.01]);
+  const editorOpacity  = useTransform(smoothProgress, [0.03, 0.22], [0, 1]);
+  const editorRotateX  = useTransform(smoothProgress, [0.05, 0.55], [18, 0]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -650,10 +651,10 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
         {/* ── Editor: natural flow in second 100vh, rises via parallax ── */}
         <div
           className="flex justify-center items-start px-6 pb-16 relative"
-          style={{ zIndex: 10, marginTop: "-8vh" }}
+          style={{ zIndex: 10, marginTop: "-8vh", perspective: "1200px" }}
         >
           <motion.div
-            style={{ y: editorY, scale: editorScale, opacity: editorOpacity }}
+            style={{ y: editorY, scale: editorScale, opacity: editorOpacity, rotateX: editorRotateX, transformOrigin: "50% 100%" }}
             className="w-full max-w-[980px]"
           >
             {/* Purple bloom above editor — makes text appear to go behind it */}
@@ -689,10 +690,15 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
           <p className="text-[16px] max-w-xl mx-auto" style={{ color: "#8b949e", lineHeight: 1.75 }}>No complicated setup. No learning curve. Describe what you need, and the agent handles the rest.</p>
         </motion.div>
 
-        {/* Floating window — peeks up from bottom */}
-        <motion.div initial={{ opacity: 0, y: 80 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.85, ease: [0.23, 1, 0.32, 1], delay: 0.2 }}
-          className="relative z-20 px-6" style={{ marginBottom: "-5rem" }}>
+        {/* Floating window — peeks up from bottom with 3D perspective unroll */}
+        <div style={{ perspective: "1400px" }}>
+        <motion.div
+          initial={{ opacity: 0, y: 100, rotateX: 16 }}
+          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 1.0, ease: [0.23, 1, 0.32, 1], delay: 0.15 }}
+          style={{ transformOrigin: "50% 100%", marginBottom: "-5rem" }}
+          className="relative z-20 px-6">
           <div className="max-w-[940px] mx-auto">
             {/* Glass bezel — top only, no bottom border */}
             <div className="rounded-t-[22px] p-[2px] pb-0" style={{
@@ -755,6 +761,7 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
             </div>
           </div>
         </motion.div>
+        </div>{/* /perspective */}
       </section>
 
       {/* ═══════════ FEATURES — GitHub peek-up style ═══════════ */}
@@ -779,10 +786,15 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
           </p>
         </motion.div>
 
-        {/* Floating window — peeks up from bottom */}
-        <motion.div initial={{ opacity: 0, y: 80 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.85, ease: [0.23, 1, 0.32, 1], delay: 0.2 }}
-          className="relative z-20 px-6" style={{ marginBottom: "-5rem" }}>
+        {/* Floating window — peeks up from bottom with 3D perspective unroll */}
+        <div style={{ perspective: "1400px" }}>
+        <motion.div
+          initial={{ opacity: 0, y: 100, rotateX: 16 }}
+          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 1.0, ease: [0.23, 1, 0.32, 1], delay: 0.15 }}
+          style={{ transformOrigin: "50% 100%", marginBottom: "-5rem" }}
+          className="relative z-20 px-6">
           <div className="max-w-[940px] mx-auto">
             <div className="rounded-t-[22px] p-[2px] pb-0" style={{
               background: "linear-gradient(160deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.04) 50%, rgba(255,255,255,0.09) 100%)",
@@ -832,6 +844,7 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
             </div>
           </div>
         </motion.div>
+        </div>{/* /perspective */}
       </section>
 
       {/* ═══════════ CTA ═══════════ */}
