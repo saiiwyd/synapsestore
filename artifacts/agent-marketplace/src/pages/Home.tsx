@@ -255,23 +255,51 @@ function GlowCard({ color, children, delay = 0 }: { color: string; children: Rea
       transition={{ delay, duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
-      animate={hovered ? { y: -6 } : { y: 0 }}
+      animate={hovered ? { y: -10, scale: 1.015 } : { y: 0, scale: 1 }}
+      transition={{ type: "spring", stiffness: 260, damping: 20 }}
       className="relative rounded-2xl p-6 overflow-hidden"
       style={{
-        background: hovered ? `rgba(255,255,255,0.04)` : "rgba(255,255,255,0.025)",
-        border: `1px solid ${hovered ? `${color}45` : "rgba(48,54,61,0.7)"}`,
-        backdropFilter: "blur(20px)",
+        /* Resting: clean dark card matching image 1 */
+        background: hovered
+          ? `linear-gradient(145deg, rgba(28,32,48,0.98), rgba(18,21,32,0.98))`
+          : `rgba(17, 20, 28, 0.92)`,
+        border: `1px solid ${hovered ? `${color}55` : "rgba(255,255,255,0.06)"}`,
+        backdropFilter: "blur(24px)",
+        /* Hover: intense pop-out glow matching image 2 intensity */
         boxShadow: hovered
-          ? `0 0 0 1px ${color}20, 0 20px 60px rgba(0,0,0,0.55), 0 0 100px ${color}15, inset 0 1px 0 ${color}12`
-          : "0 4px 20px rgba(0,0,0,0.3)",
-        transition: "border-color 0.3s, box-shadow 0.3s, background 0.3s",
+          ? [
+              `0 0 0 1px ${color}50`,
+              `0 0 20px 4px ${color}45`,
+              `0 0 60px 12px ${color}28`,
+              `0 0 120px 30px ${color}12`,
+              `0 28px 70px rgba(0,0,0,0.6)`,
+              `inset 0 1px 0 ${color}22`,
+            ].join(", ")
+          : "0 2px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04)",
+        transition: "border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease",
         cursor: "default",
       }}
     >
-      {/* Top shimmer line */}
-      <div className="absolute inset-x-0 top-0 h-px transition-opacity duration-300" style={{ background: `linear-gradient(90deg,transparent,${color}60,transparent)`, opacity: hovered ? 1 : 0 }} />
-      {/* Radial bg bloom */}
-      <div className="absolute inset-0 pointer-events-none transition-opacity duration-300" style={{ background: `radial-gradient(ellipse 80% 60% at 50% -10%,${color}10,transparent 65%)`, opacity: hovered ? 1 : 0 }} />
+      {/* Top shimmer edge — bright on hover */}
+      <div
+        className="absolute inset-x-0 top-0 h-px"
+        style={{
+          background: hovered
+            ? `linear-gradient(90deg, transparent, ${color}90, ${color}cc, ${color}90, transparent)`
+            : `linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent)`,
+          boxShadow: hovered ? `0 0 12px 2px ${color}50` : "none",
+          transition: "background 0.28s ease, box-shadow 0.28s ease",
+        }}
+      />
+      {/* Radial bloom from top center */}
+      <div
+        className="absolute inset-0 pointer-events-none rounded-2xl"
+        style={{
+          background: `radial-gradient(ellipse 90% 70% at 50% -5%, ${color}18, transparent 60%)`,
+          opacity: hovered ? 1 : 0,
+          transition: "opacity 0.28s ease",
+        }}
+      />
       <div className="relative z-10">{children}</div>
     </motion.div>
   );
