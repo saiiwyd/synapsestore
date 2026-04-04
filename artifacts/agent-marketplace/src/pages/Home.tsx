@@ -10,8 +10,11 @@ import {
 } from "lucide-react";
 import { useCountUp } from "@/hooks/useCountUp";
 
-type View = "marketplace" | "my-agents" | "builder" | "earnings";
-interface HomeProps { onNavigate: (view: View) => void; }
+type View = "marketplace" | "my-agents" | "builder" | "earnings" | "pricing";
+interface HomeProps {
+  onNavigate: (view: View) => void;
+  onSignIn: (mode?: "signin" | "signup") => void;
+}
 
 /* ───────────────────────── TOP NAV DROPDOWNS ───────────────────────── */
 const DROPDOWNS: Record<string, { columns: { heading: string; links: { label: string; sub?: string }[] }[] }> = {
@@ -84,7 +87,7 @@ const DROPDOWNS: Record<string, { columns: { heading: string; links: { label: st
   },
 };
 
-function TopNav({ onNavigate }: { onNavigate: (v: View) => void }) {
+function TopNav({ onNavigate, onSignIn }: { onNavigate: (v: View) => void; onSignIn: (mode?: "signin" | "signup") => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -116,7 +119,7 @@ function TopNav({ onNavigate }: { onNavigate: (v: View) => void }) {
     { label: "Build",       sub: true,  action: null            },
     { label: "Earn",        sub: false, action: "earnings"      },
     { label: "Enterprise",  sub: true,  action: null            },
-    { label: "Pricing",     sub: false, action: null            },
+    { label: "Pricing",     sub: false, action: "pricing"       },
   ];
 
   return (
@@ -239,8 +242,8 @@ function TopNav({ onNavigate }: { onNavigate: (v: View) => void }) {
             <span className="flex-1">Search or jump to...</span>
             <kbd className="text-[10px] px-1.5 py-0.5 rounded" style={{ background: "rgba(48,54,61,0.7)", color: "rgba(110,118,129,0.7)", border: "1px solid rgba(48,54,61,0.9)" }}>/</kbd>
           </div>
-          <button className="px-3.5 py-1.5 rounded-md text-[13px] font-medium" style={{ color: "rgba(230,237,243,0.75)" }}>Sign in</button>
-          <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} onClick={() => onNavigate("marketplace")} className="px-4 py-1.5 rounded-md text-[13px] font-semibold text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(240,246,252,0.12)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07)" }}>Sign up</motion.button>
+          <button onClick={() => onSignIn("signin")} className="px-3.5 py-1.5 rounded-md text-[13px] font-medium transition-colors" style={{ color: "rgba(230,237,243,0.75)" }} onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#e6edf3"; }} onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "rgba(230,237,243,0.75)"; }}>Sign in</button>
+          <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} onClick={() => onSignIn("signup")} className="px-4 py-1.5 rounded-md text-[13px] font-semibold text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(240,246,252,0.12)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07)" }}>Sign up</motion.button>
         </div>
       </div>
     </header>
@@ -424,8 +427,7 @@ function GlowCard({ color, children, delay = 0 }: { color: string; children: Rea
       transition={{ delay, duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
-      animate={hovered ? { y: -10, scale: 1.015 } : { y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 260, damping: 20 }}
+      whileHover={{ y: -10, scale: 1.015, transition: { type: "spring", stiffness: 260, damping: 20 } }}
       className="relative rounded-2xl p-6 overflow-hidden"
       style={{
         /* Resting: clean dark card matching image 1 */
@@ -475,7 +477,7 @@ function GlowCard({ color, children, delay = 0 }: { color: string; children: Rea
 }
 
 /* ───────────────────────── MAIN ───────────────────────── */
-export function Home({ onNavigate }: HomeProps) {
+export function Home({ onNavigate, onSignIn }: HomeProps) {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
@@ -514,7 +516,7 @@ export function Home({ onNavigate }: HomeProps) {
       className="flex-1 overflow-y-auto overflow-x-hidden"
       style={{ background: "#0a0c12", position: "relative" }}
     >
-      <TopNav onNavigate={onNavigate} />
+      <TopNav onNavigate={onNavigate} onSignIn={onSignIn} />
 
       {/* ═══════════ HERO (tall — enables scroll-over effect) ═══════════ */}
       <section
