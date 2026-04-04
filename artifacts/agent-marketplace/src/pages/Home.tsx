@@ -178,11 +178,17 @@ function TopNav({ onNavigate, onSignIn }: { onNavigate: (v: View) => void; onSig
                     transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
                     onMouseEnter={cancelClose}
                     onMouseLeave={scheduleClose}
-                    className="absolute top-full left-0 mt-2 rounded-xl overflow-hidden"
+                    className="absolute top-full left-0 mt-2 rounded-2xl overflow-hidden"
                     style={{
-                      background: "#ffffff",
-                      border: "1px solid rgba(208,215,222,0.8)",
-                      boxShadow: "0 16px 48px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.25)",
+                      background: "rgba(13,17,23,0.82)",
+                      backdropFilter: "blur(36px) saturate(200%)",
+                      WebkitBackdropFilter: "blur(36px) saturate(200%)",
+                      border: "1px solid rgba(255,255,255,0.07)",
+                      boxShadow:
+                        "0 0 0 1px rgba(56,139,253,0.06), " +
+                        "0 8px 32px rgba(0,0,0,0.7), " +
+                        "0 32px 80px rgba(0,0,0,0.5), " +
+                        "inset 0 1px 0 rgba(255,255,255,0.05)",
                       minWidth: 420,
                       zIndex: 100,
                     }}
@@ -190,17 +196,23 @@ function TopNav({ onNavigate, onSignIn }: { onNavigate: (v: View) => void; onSig
                     <div className="p-5 flex gap-8">
                       {DROPDOWNS[item.label].columns.map((col) => (
                         <div key={col.heading} className="flex-1">
-                          <p className="text-[10px] font-black tracking-[0.12em] mb-3" style={{ color: "#6e7681" }}>
+                          <p className="text-[10px] font-black tracking-[0.14em] mb-3" style={{ color: "rgba(110,118,129,0.7)" }}>
                             {col.heading}
                           </p>
                           <ul className="space-y-0.5">
                             {col.links.map((link) => (
                               <li key={link.label}>
                                 <button
-                                  className="w-full text-left px-2 py-1.5 rounded-md transition-colors duration-100 group"
-                                  style={{ color: "#24292f" }}
-                                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "#f6f8fa"; }}
-                                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
+                                  className="w-full text-left px-2 py-1.5 rounded-md transition-all duration-100"
+                                  style={{ color: "rgba(230,237,243,0.85)" }}
+                                  onMouseEnter={(e) => {
+                                    (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.06)";
+                                    (e.currentTarget as HTMLElement).style.color = "#e6edf3";
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    (e.currentTarget as HTMLElement).style.background = "transparent";
+                                    (e.currentTarget as HTMLElement).style.color = "rgba(230,237,243,0.85)";
+                                  }}
                                   onClick={() => {
                                     setActiveDropdown(null);
                                     if (link.label.includes("Hire Agents") || link.label.includes("Marketplace")) onNavigate("marketplace");
@@ -208,7 +220,7 @@ function TopNav({ onNavigate, onSignIn }: { onNavigate: (v: View) => void; onSig
                                   }}
                                 >
                                   <p className="text-[13px] font-medium leading-tight">{link.label}</p>
-                                  {link.sub && <p className="text-[11px] mt-0.5" style={{ color: "#6e7681" }}>{link.sub}</p>}
+                                  {link.sub && <p className="text-[11px] mt-0.5" style={{ color: "rgba(110,118,129,0.6)" }}>{link.sub}</p>}
                                 </button>
                               </li>
                             ))}
@@ -217,12 +229,12 @@ function TopNav({ onNavigate, onSignIn }: { onNavigate: (v: View) => void; onSig
                       ))}
                     </div>
                     {/* Footer row */}
-                    <div className="px-5 py-3 border-t" style={{ borderColor: "rgba(208,215,222,0.6)", background: "#f6f8fa" }}>
+                    <div className="px-5 py-3 border-t" style={{ borderColor: "rgba(255,255,255,0.05)", background: "rgba(255,255,255,0.02)" }}>
                       <button
-                        className="text-[12px] font-semibold transition-colors duration-100"
-                        style={{ color: "#0969da" }}
-                        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.textDecoration = "underline"; }}
-                        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.textDecoration = "none"; }}
+                        className="text-[12px] font-semibold transition-all duration-100"
+                        style={{ color: "#58a6ff" }}
+                        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#79c0ff"; }}
+                        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#58a6ff"; }}
                         onClick={() => { setActiveDropdown(null); onNavigate("marketplace"); }}
                       >
                         View all {item.label.toLowerCase()} features →

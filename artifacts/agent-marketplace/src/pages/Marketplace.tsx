@@ -80,13 +80,26 @@ export function Marketplace() {
   const rest = filtered.filter((a) => !a.featured);
 
   return (
-    <div className="flex-1 overflow-y-auto" style={{ background: "#0a0c12" }}>
+    <div
+      className="flex-1 overflow-y-auto relative"
+      style={{
+        background:
+          "radial-gradient(ellipse 130% 55% at 50% -5%, rgba(88,70,164,0.45) 0%, transparent 55%)," +
+          "radial-gradient(ellipse 70% 40% at 85% 8%, rgba(56,139,253,0.15) 0%, transparent 45%)," +
+          "radial-gradient(ellipse 50% 35% at 15% 18%, rgba(124,58,237,0.12) 0%, transparent 45%)," +
+          "#0a0c12",
+      }}
+    >
+      {/* Subtle dot grid overlay */}
+      <div className="absolute inset-0 grid-bg opacity-20 pointer-events-none" />
+
       {/* Page header */}
       <div
-        className="sticky top-0 z-30"
+        className="sticky top-0 z-30 relative"
         style={{
-          background: "rgba(10,12,18,0.97)",
-          backdropFilter: "blur(20px)",
+          background: "rgba(10,12,18,0.75)",
+          backdropFilter: "blur(28px) saturate(180%)",
+          WebkitBackdropFilter: "blur(28px) saturate(180%)",
           borderBottom: "1px solid rgba(255,255,255,0.05)",
         }}
       >
