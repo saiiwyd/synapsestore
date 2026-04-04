@@ -136,10 +136,12 @@ function TopNav({ onNavigate, onSignIn }: { onNavigate: (v: View) => void; onSig
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center gap-4">
         {/* Logo */}
         <div className="flex items-center gap-2.5 shrink-0 cursor-pointer select-none">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "linear-gradient(135deg,#388bfd,#7c3aed)", boxShadow: "0 0 18px rgba(56,139,253,0.55),0 0 36px rgba(56,139,253,0.18)" }}>
-            <Zap className="w-4 h-4 text-white" />
-          </div>
-          <span className="font-display text-sm font-black text-white tracking-tight">AgentHub</span>
+          <img
+            src="/synapstore-logo-nobg.png"
+            alt="Synapstore"
+            className="object-contain"
+            style={{ height: 34, filter: "invert(1) drop-shadow(0 0 10px rgba(56,139,253,0.5))" }}
+          />
         </div>
 
         {/* Nav */}
@@ -597,7 +599,7 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
                 <AnimatePresence mode="wait">
                   {submitted
                     ? <motion.span key="d" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" />You're in!</motion.span>
-                    : <motion.span key="c" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Sign up for AgentHub</motion.span>}
+                    : <motion.span key="c" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Sign up for Synapstore</motion.span>}
                 </AnimatePresence>
               </motion.button>
             </motion.form>
@@ -733,7 +735,7 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
 
       {/* Footer */}
       <div className="px-8 py-10 text-center" style={{ borderTop: "1px solid rgba(48,54,61,0.5)", background: "#0a0c12" }}>
-        <p className="text-[12px]" style={{ color: "#484f58" }}>© 2026 AgentHub, Inc. · The AI Agent Marketplace · Built for the future of work</p>
+        <p className="text-[12px]" style={{ color: "#484f58" }}>© 2026 Synapstore, Inc. · The AI Agent Marketplace · Built for the future of work</p>
       </div>
     </div>
   );

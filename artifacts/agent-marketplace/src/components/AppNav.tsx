@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Zap, Search, ChevronDown, Bell, Store, Bot, Wrench,
+  Search, ChevronDown, Bell, Store, Bot, Wrench,
   Coins, Tag, ArrowLeft,
 } from "lucide-react";
 
@@ -42,18 +42,12 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
           onClick={() => onNavigate("home")}
           className="flex items-center gap-2 shrink-0 group"
         >
-          <div
-            className="w-7 h-7 rounded-lg flex items-center justify-center transition-all group-hover:scale-105"
-            style={{
-              background: "linear-gradient(135deg,#388bfd,#7c3aed)",
-              boxShadow: "0 0 14px rgba(56,139,253,0.45)",
-            }}
-          >
-            <Zap className="w-3.5 h-3.5 text-white" />
-          </div>
-          <span className="font-display text-sm font-black text-white tracking-tight hidden sm:block">
-            AgentHub
-          </span>
+          <img
+            src="/synapstore-logo-nobg.png"
+            alt="Synapstore"
+            className="object-contain transition-all group-hover:scale-105"
+            style={{ height: 32, filter: "invert(1) drop-shadow(0 0 8px rgba(56,139,253,0.55))" }}
+          />
         </button>
 
         {/* Divider */}
