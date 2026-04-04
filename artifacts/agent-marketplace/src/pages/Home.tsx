@@ -13,18 +13,82 @@ import { useCountUp } from "@/hooks/useCountUp";
 type View = "marketplace" | "my-agents" | "builder" | "earnings";
 interface HomeProps { onNavigate: (view: View) => void; }
 
-/* ───────────────────────── TOP NAV ───────────────────────── */
-const NAV_LINKS = [
-  { label: "Platform",    sub: true  },
-  { label: "Marketplace", sub: false },
-  { label: "Build",       sub: true  },
-  { label: "Earn",        sub: false },
-  { label: "Enterprise",  sub: true  },
-  { label: "Pricing",     sub: false },
-];
+/* ───────────────────────── TOP NAV DROPDOWNS ───────────────────────── */
+const DROPDOWNS: Record<string, { columns: { heading: string; links: { label: string; sub?: string }[] }[] }> = {
+  Platform: {
+    columns: [
+      {
+        heading: "BY FUNCTION",
+        links: [
+          { label: "Hire Agents",       sub: "Browse the marketplace" },
+          { label: "Visual Builder",    sub: "Design no-code workflows" },
+          { label: "NIT-Wallet",        sub: "Manage your coin balance" },
+          { label: "Analytics",         sub: "Track agent performance" },
+        ],
+      },
+      {
+        heading: "BY ROLE",
+        links: [
+          { label: "For Developers"   },
+          { label: "For Businesses"   },
+          { label: "For Freelancers"  },
+          { label: "For Researchers"  },
+        ],
+      },
+    ],
+  },
+  Build: {
+    columns: [
+      {
+        heading: "TOOLS",
+        links: [
+          { label: "Drag-and-Drop Builder", sub: "Visual workflow canvas" },
+          { label: "Agent Templates",        sub: "Start from pre-built agents" },
+          { label: "Node Library",           sub: "Triggers, logic, actions" },
+          { label: "API Access",             sub: "Integrate anywhere" },
+        ],
+      },
+      {
+        heading: "LEARN",
+        links: [
+          { label: "Documentation"   },
+          { label: "Tutorials"       },
+          { label: "Community Forum" },
+          { label: "View all guides →" },
+        ],
+      },
+    ],
+  },
+  Enterprise: {
+    columns: [
+      {
+        heading: "BY COMPANY SIZE",
+        links: [
+          { label: "Startups"     },
+          { label: "Small & Medium Teams" },
+          { label: "Enterprises"  },
+          { label: "Nonprofits"   },
+        ],
+      },
+      {
+        heading: "BY USE CASE",
+        links: [
+          { label: "Automation"          },
+          { label: "Research & Analysis" },
+          { label: "Content Generation"  },
+          { label: "Customer Support"    },
+          { label: "View all use cases →" },
+        ],
+      },
+    ],
+  },
+};
 
 function TopNav({ onNavigate }: { onNavigate: (v: View) => void }) {
   const [scrolled, setScrolled] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
     const el = document.getElementById("landing-scroll");
     if (!el) return;
@@ -33,44 +97,149 @@ function TopNav({ onNavigate }: { onNavigate: (v: View) => void }) {
     return () => el.removeEventListener("scroll", h);
   }, []);
 
+  const openDropdown = (label: string) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    if (DROPDOWNS[label]) setActiveDropdown(label);
+  };
+
+  const scheduleClose = () => {
+    closeTimer.current = setTimeout(() => setActiveDropdown(null), 120);
+  };
+
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
+
+  const NAV_ITEMS = [
+    { label: "Platform",    sub: true,  action: null            },
+    { label: "Marketplace", sub: false, action: "marketplace"   },
+    { label: "Build",       sub: true,  action: null            },
+    { label: "Earn",        sub: false, action: "earnings"      },
+    { label: "Enterprise",  sub: true,  action: null            },
+    { label: "Pricing",     sub: false, action: null            },
+  ];
+
   return (
     <header
       className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
       style={{
-        background: scrolled ? "rgba(10,12,18,0.88)" : "transparent",
+        background: scrolled ? "rgba(10,12,18,0.9)" : "transparent",
         backdropFilter: scrolled ? "blur(28px) saturate(180%)" : "none",
         WebkitBackdropFilter: scrolled ? "blur(28px) saturate(180%)" : "none",
         borderBottom: scrolled ? "1px solid rgba(56,139,253,0.1)" : "1px solid transparent",
         boxShadow: scrolled ? "0 1px 0 rgba(56,139,253,0.05), 0 12px 40px rgba(0,0,0,0.4)" : "none",
       }}
     >
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center gap-6">
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center gap-4">
+        {/* Logo */}
         <div className="flex items-center gap-2.5 shrink-0 cursor-pointer select-none">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "linear-gradient(135deg,#388bfd,#7c3aed)", boxShadow: "0 0 18px rgba(56,139,253,0.55),0 0 36px rgba(56,139,253,0.18)" }}>
             <Zap className="w-4 h-4 text-white" />
           </div>
           <span className="font-display text-sm font-black text-white tracking-tight">AgentHub</span>
         </div>
-        <nav className="hidden md:flex items-center gap-0.5 flex-1">
-          {NAV_LINKS.map((link) => (
-            <button key={link.label}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-md text-[13px] font-medium transition-all duration-150"
-              style={{ color: "rgba(230,237,243,0.65)" }}
-              onMouseEnter={(e) => { const el = e.currentTarget as HTMLElement; el.style.color = "#e6edf3"; el.style.background = "rgba(255,255,255,0.06)"; }}
-              onMouseLeave={(e) => { const el = e.currentTarget as HTMLElement; el.style.color = "rgba(230,237,243,0.65)"; el.style.background = "transparent"; }}
-              onClick={() => { if (link.label === "Marketplace") onNavigate("marketplace"); if (link.label === "Build") onNavigate("builder"); if (link.label === "Earn") onNavigate("earnings"); }}
+
+        {/* Nav */}
+        <nav className="hidden md:flex items-center gap-0.5 flex-1 relative">
+          {NAV_ITEMS.map((item) => (
+            <div
+              key={item.label}
+              className="relative"
+              onMouseEnter={() => openDropdown(item.label)}
+              onMouseLeave={scheduleClose}
             >
-              {link.label}{link.sub && <ChevronDown className="w-3 h-3 opacity-50" />}
-            </button>
+              <button
+                className="flex items-center gap-1 px-3 py-2 rounded-md text-[13px] font-medium transition-colors duration-150"
+                style={{
+                  color: activeDropdown === item.label ? "#e6edf3" : "rgba(230,237,243,0.65)",
+                  background: activeDropdown === item.label ? "rgba(255,255,255,0.06)" : "transparent",
+                }}
+                onClick={() => { if (item.action) onNavigate(item.action as View); }}
+              >
+                {item.label}
+                {item.sub && (
+                  <ChevronDown
+                    className="w-3 h-3 transition-transform duration-200"
+                    style={{ transform: activeDropdown === item.label ? "rotate(180deg)" : "rotate(0deg)", opacity: 0.5 }}
+                  />
+                )}
+              </button>
+
+              {/* Dropdown panel */}
+              <AnimatePresence>
+                {activeDropdown === item.label && DROPDOWNS[item.label] && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                    transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                    onMouseEnter={cancelClose}
+                    onMouseLeave={scheduleClose}
+                    className="absolute top-full left-0 mt-2 rounded-xl overflow-hidden"
+                    style={{
+                      background: "#ffffff",
+                      border: "1px solid rgba(208,215,222,0.8)",
+                      boxShadow: "0 16px 48px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.25)",
+                      minWidth: 420,
+                      zIndex: 100,
+                    }}
+                  >
+                    <div className="p-5 flex gap-8">
+                      {DROPDOWNS[item.label].columns.map((col) => (
+                        <div key={col.heading} className="flex-1">
+                          <p className="text-[10px] font-black tracking-[0.12em] mb-3" style={{ color: "#6e7681" }}>
+                            {col.heading}
+                          </p>
+                          <ul className="space-y-0.5">
+                            {col.links.map((link) => (
+                              <li key={link.label}>
+                                <button
+                                  className="w-full text-left px-2 py-1.5 rounded-md transition-colors duration-100 group"
+                                  style={{ color: "#24292f" }}
+                                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "#f6f8fa"; }}
+                                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
+                                  onClick={() => {
+                                    setActiveDropdown(null);
+                                    if (link.label.includes("Hire Agents") || link.label.includes("Marketplace")) onNavigate("marketplace");
+                                    if (link.label.includes("Builder") || link.label.includes("Builder") || link.label.includes("Templates") || link.label.includes("Node") || link.label.includes("Drag")) onNavigate("builder");
+                                  }}
+                                >
+                                  <p className="text-[13px] font-medium leading-tight">{link.label}</p>
+                                  {link.sub && <p className="text-[11px] mt-0.5" style={{ color: "#6e7681" }}>{link.sub}</p>}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                    {/* Footer row */}
+                    <div className="px-5 py-3 border-t" style={{ borderColor: "rgba(208,215,222,0.6)", background: "#f6f8fa" }}>
+                      <button
+                        className="text-[12px] font-semibold transition-colors duration-100"
+                        style={{ color: "#0969da" }}
+                        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.textDecoration = "underline"; }}
+                        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.textDecoration = "none"; }}
+                        onClick={() => { setActiveDropdown(null); onNavigate("marketplace"); }}
+                      >
+                        View all {item.label.toLowerCase()} features →
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           ))}
         </nav>
+
+        {/* Right side */}
         <div className="flex items-center gap-2 ml-auto shrink-0">
           <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-md text-[13px] cursor-text" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(48,54,61,0.8)", color: "rgba(110,118,129,0.75)", minWidth: 190 }}>
             <Search className="w-3.5 h-3.5 shrink-0" />
             <span className="flex-1">Search or jump to...</span>
             <kbd className="text-[10px] px-1.5 py-0.5 rounded" style={{ background: "rgba(48,54,61,0.7)", color: "rgba(110,118,129,0.7)", border: "1px solid rgba(48,54,61,0.9)" }}>/</kbd>
           </div>
-          <button className="px-3.5 py-1.5 rounded-md text-[13px] font-medium" style={{ color: "rgba(230,237,243,0.75)" }} onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#e6edf3"; }} onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "rgba(230,237,243,0.75)"; }}>Sign in</button>
+          <button className="px-3.5 py-1.5 rounded-md text-[13px] font-medium" style={{ color: "rgba(230,237,243,0.75)" }}>Sign in</button>
           <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} onClick={() => onNavigate("marketplace")} className="px-4 py-1.5 rounded-md text-[13px] font-semibold text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(240,246,252,0.12)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07)" }}>Sign up</motion.button>
         </div>
       </div>

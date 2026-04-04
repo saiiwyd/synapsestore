@@ -147,8 +147,8 @@ export function Marketplace() {
       >
         <div className="flex items-center gap-4 mb-4">
           <div className="flex-1">
-            <h1 className="text-xl font-bold text-white">Agent Marketplace</h1>
-            <p className="text-sm text-white/40">Discover and hire AI agents for any task</p>
+            <h1 className="font-display text-2xl font-bold text-white tracking-tight">Agent Marketplace</h1>
+            <p className="text-sm mt-0.5" style={{ color: "rgba(230,237,243,0.45)" }}>Discover and hire AI agents for any task</p>
           </div>
           <div
             className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full"

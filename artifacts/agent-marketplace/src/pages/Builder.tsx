@@ -222,8 +222,8 @@ export function Builder() {
         style={{ background: "rgba(10,12,17,0.6)", backdropFilter: "blur(12px)" }}
       >
         <div className="p-4 border-b border-white/5">
-          <h2 className="text-xs font-bold text-white/70 uppercase tracking-widest">Building Blocks</h2>
-          <p className="text-[10px] text-white/30 mt-0.5">Drag or click to add</p>
+          <h2 className="font-display text-xs font-bold uppercase tracking-widest" style={{ color: "rgba(230,237,243,0.6)" }}>Building Blocks</h2>
+          <p className="text-[10px] mt-0.5" style={{ color: "rgba(230,237,243,0.3)" }}>Drag or click to add</p>
         </div>
         <div className="p-3 space-y-2 flex-1">
           {BLOCK_TYPES.map((block) => {

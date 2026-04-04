@@ -72,8 +72,8 @@ export function MyAgents() {
   return (
     <div className="flex-1 overflow-y-auto px-8 py-6">
       <div className="mb-6">
-        <h1 className="text-xl font-bold text-white mb-1">My Agents</h1>
-        <p className="text-sm text-white/40">Active and completed agent tasks</p>
+        <h1 className="font-display text-2xl font-bold text-white tracking-tight mb-0.5">My Agents</h1>
+        <p className="text-sm" style={{ color: "rgba(230,237,243,0.45)" }}>Active and completed agent tasks</p>
       </div>
 
       <div className="grid grid-cols-3 gap-4 mb-8">
@@ -90,15 +90,15 @@ export function MyAgents() {
               animate={{ opacity: 1, y: 0 }}
               className="rounded-xl p-4"
               style={{
-                background: "rgba(255,255,255,0.03)",
-                border: "1px solid rgba(255,255,255,0.07)",
+                background: "rgba(17,20,28,0.92)",
+                border: "1px solid rgba(255,255,255,0.06)",
               }}
             >
               <div className="flex items-center gap-2 mb-2">
                 <Icon className="w-4 h-4" style={{ color: stat.color }} />
-                <span className="text-xs text-white/40">{stat.label}</span>
+                <span className="text-xs" style={{ color: "rgba(230,237,243,0.45)" }}>{stat.label}</span>
               </div>
-              <p className="text-2xl font-bold text-white">{stat.value}</p>
+              <p className="font-display text-2xl font-bold text-white">{stat.value}</p>
             </motion.div>
           );
         })}
@@ -116,8 +116,8 @@ export function MyAgents() {
               transition={{ delay: i * 0.08 }}
               className="rounded-xl p-4"
               style={{
-                background: "rgba(255,255,255,0.03)",
-                border: "1px solid rgba(255,255,255,0.07)",
+                background: "rgba(17,20,28,0.92)",
+                border: "1px solid rgba(255,255,255,0.06)",
               }}
             >
               <div className="flex items-center gap-4">

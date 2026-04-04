@@ -14,8 +14,8 @@ export function Earnings() {
   return (
     <div className="flex-1 overflow-y-auto px-8 py-6">
       <div className="mb-6">
-        <h1 className="text-xl font-bold text-white mb-1">Earnings & NIT-Coins</h1>
-        <p className="text-sm text-white/40">Your agent economy wallet</p>
+        <h1 className="font-display text-2xl font-bold text-white tracking-tight mb-0.5">Earnings & NIT-Coins</h1>
+        <p className="text-sm" style={{ color: "rgba(230,237,243,0.45)" }}>Your agent economy wallet</p>
       </div>
 
       <div className="grid grid-cols-2 gap-4 mb-6">
@@ -66,8 +66,8 @@ export function Earnings() {
               transition={{ delay: i * 0.06 }}
               className="rounded-xl p-4"
               style={{
-                background: "rgba(255,255,255,0.03)",
-                border: "1px solid rgba(255,255,255,0.07)",
+                background: "rgba(17,20,28,0.92)",
+                border: "1px solid rgba(255,255,255,0.06)",
               }}
             >
               <div className="flex items-center justify-between mb-2">
@@ -76,8 +76,8 @@ export function Earnings() {
                   {card.change}
                 </span>
               </div>
-              <p className="text-base font-bold text-white">{card.value}</p>
-              <p className="text-xs text-white/40">{card.label}</p>
+              <p className="font-display text-base font-bold text-white">{card.value}</p>
+              <p className="text-xs" style={{ color: "rgba(230,237,243,0.4)" }}>{card.label}</p>
             </motion.div>
           );
         })}
@@ -91,7 +91,7 @@ export function Earnings() {
         }}
       >
         <div className="px-4 py-3 border-b border-white/5">
-          <h2 className="text-sm font-semibold text-white/70">Recent Transactions</h2>
+          <h2 className="font-display text-sm font-semibold" style={{ color: "rgba(230,237,243,0.65)" }}>Recent Transactions</h2>
         </div>
         <div className="divide-y divide-white/5">
           {TRANSACTIONS.map((tx, i) => (
