@@ -140,7 +140,7 @@ function TopNav({ onNavigate, onSignIn }: { onNavigate: (v: View) => void; onSig
             src="/synapstore-logo-nobg.png"
             alt="Synapstore"
             className="object-contain"
-            style={{ height: 46, filter: "invert(1) drop-shadow(0 0 10px rgba(56,139,253,0.5))", imageRendering: "crisp-edges" }}
+            style={{ height: 46, filter: "invert(1) brightness(1.25) drop-shadow(0 0 12px rgba(56,139,253,0.7))", imageRendering: "crisp-edges" }}
           />
         </div>
 
@@ -282,83 +282,115 @@ const CODE_LINES = [
 
 function CodeWindow({ style }: { style?: React.CSSProperties }) {
   return (
-    <div style={style} className="relative w-full max-w-[700px] mx-auto">
-      {/* Outer purple glow ring — matches the reference */}
+    <div style={style} className="relative w-full max-w-[960px] mx-auto">
+      {/* Deep purple bloom — spreads wide behind the window */}
       <div
-        className="absolute inset-0 rounded-2xl pointer-events-none"
+        className="absolute pointer-events-none"
         style={{
+          inset: "-60px -80px",
+          borderRadius: "50%",
+          background:
+            "radial-gradient(ellipse 80% 70% at 50% 55%," +
+            "rgba(88,70,164,0.72) 0%,rgba(60,30,140,0.38) 40%,transparent 70%)",
+          filter: "blur(40px)",
+          zIndex: 0,
+        }}
+      />
+      {/* Sharp outer glow ring */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          borderRadius: 28,
           boxShadow:
-            "0 0 0 1px rgba(139,92,246,0.25)," +
-            "0 0 60px 20px rgba(88,70,164,0.55)," +
-            "0 0 130px 60px rgba(88,70,164,0.28)," +
-            "0 0 220px 100px rgba(88,70,164,0.12)," +
-            "0 40px 100px rgba(0,0,0,0.8)",
+            "0 0 0 1px rgba(139,92,246,0.22)," +
+            "0 0 90px 30px rgba(88,70,164,0.42)," +
+            "0 60px 140px rgba(0,0,0,0.9)",
+          zIndex: 0,
         }}
       />
 
-      {/* The actual window */}
+      {/* ── GLASS BEZEL (GitHub-style outer frame) ── */}
       <div
-        className="relative overflow-hidden rounded-2xl"
+        className="relative rounded-[26px] p-[3px]"
         style={{
-          background: "#161b22",
-          border: "1px solid rgba(48,54,61,0.9)",
+          zIndex: 1,
+          background:
+            "linear-gradient(160deg," +
+            "rgba(255,255,255,0.16) 0%," +
+            "rgba(255,255,255,0.055) 35%," +
+            "rgba(255,255,255,0.035) 65%," +
+            "rgba(255,255,255,0.10) 100%)",
+          boxShadow:
+            "inset 0 1px 0 rgba(255,255,255,0.18)," +
+            "inset 0 -1px 0 rgba(0,0,0,0.35)," +
+            "inset 1px 0 0 rgba(255,255,255,0.08)," +
+            "inset -1px 0 0 rgba(255,255,255,0.06)",
         }}
       >
-        {/* Title bar */}
-        <div className="flex items-center px-5 py-4" style={{ background: "rgba(22,27,34,1)", borderBottom: "1px solid rgba(48,54,61,0.8)" }}>
-          <div className="flex items-center gap-2">
-            <div className="w-3.5 h-3.5 rounded-full" style={{ background: "#ff5f57", boxShadow: "0 0 8px rgba(255,95,87,0.7)" }} />
-            <div className="w-3.5 h-3.5 rounded-full" style={{ background: "#ffbd2e", boxShadow: "0 0 8px rgba(255,189,46,0.6)" }} />
-            <div className="w-3.5 h-3.5 rounded-full" style={{ background: "#28c840", boxShadow: "0 0 8px rgba(40,200,64,0.6)" }} />
-          </div>
-          <div className="flex-1 flex justify-center">
-            <div className="px-5 py-1 rounded-md text-[12px] font-medium" style={{ background: "rgba(48,54,61,0.7)", color: "rgba(230,237,243,0.5)", border: "1px solid rgba(48,54,61,0.9)", minWidth: 220, textAlign: "center" }}>
-              agenthub-quickstart.ts
+        {/* ── Inner glass shelf (thin top highlight + backdrop) ── */}
+        <div
+          className="rounded-[23px] overflow-hidden"
+          style={{
+            background: "rgba(10,12,18,0.96)",
+            backdropFilter: "blur(2px)",
+            border: "1px solid rgba(48,54,61,0.85)",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.05)",
+          }}
+        >
+          {/* Title bar */}
+          <div className="flex items-center px-6 py-4" style={{ background: "rgba(22,27,34,0.98)", borderBottom: "1px solid rgba(48,54,61,0.75)" }}>
+            <div className="flex items-center gap-2.5">
+              <div className="w-3.5 h-3.5 rounded-full" style={{ background: "#ff5f57", boxShadow: "0 0 8px rgba(255,95,87,0.8)" }} />
+              <div className="w-3.5 h-3.5 rounded-full" style={{ background: "#ffbd2e", boxShadow: "0 0 8px rgba(255,189,46,0.7)" }} />
+              <div className="w-3.5 h-3.5 rounded-full" style={{ background: "#28c840", boxShadow: "0 0 8px rgba(40,200,64,0.7)" }} />
+            </div>
+            <div className="flex-1 flex justify-center">
+              <div className="px-6 py-1.5 rounded-md text-[13px] font-medium" style={{ background: "rgba(48,54,61,0.65)", color: "rgba(230,237,243,0.55)", border: "1px solid rgba(48,54,61,0.9)", minWidth: 240, textAlign: "center" }}>
+                synapstore-quickstart.ts
+              </div>
+            </div>
+            <div className="flex gap-3 opacity-25">
+              <Minus className="w-4 h-4 text-white" />
+              <X className="w-4 h-4 text-white" />
             </div>
           </div>
-          <div className="flex gap-2.5 opacity-30">
-            <Minus className="w-3.5 h-3.5 text-white" />
-            <X className="w-3.5 h-3.5 text-white" />
-          </div>
-        </div>
 
-        {/* File tabs */}
-        <div className="flex" style={{ background: "#0d1117", borderBottom: "1px solid rgba(48,54,61,0.6)" }}>
-          {[
-            { label: "agenthub-quickstart.ts", type: "TS",   tc: "#79c0ff", active: true  },
-            { label: "agent.config.json",       type: "JSON", tc: "#e3b341", active: false },
-            { label: "results.log",              type: "LOG",  tc: "#34d399", active: false },
-          ].map((tab) => (
-            <div key={tab.label} className="flex items-center gap-1.5 px-5 py-2.5 text-[12px] font-medium select-none" style={{ color: tab.active ? "rgba(230,237,243,0.95)" : "rgba(110,118,129,0.7)", borderBottom: tab.active ? "2px solid #388bfd" : "2px solid transparent", background: tab.active ? "rgba(22,27,34,0.6)" : "transparent" }}>
-              <span className="text-[10px] font-black" style={{ color: tab.tc }}>{tab.type}</span>
-              {tab.label}
+          {/* File tabs */}
+          <div className="flex" style={{ background: "#0d1117", borderBottom: "1px solid rgba(48,54,61,0.55)" }}>
+            {[
+              { label: "synapstore-quickstart.ts", type: "TS",   tc: "#79c0ff", active: true  },
+              { label: "agent.config.json",         type: "JSON", tc: "#e3b341", active: false },
+              { label: "results.log",               type: "LOG",  tc: "#34d399", active: false },
+            ].map((tab) => (
+              <div key={tab.label} className="flex items-center gap-2 px-5 py-3 text-[12.5px] font-medium select-none" style={{ color: tab.active ? "rgba(230,237,243,0.95)" : "rgba(110,118,129,0.65)", borderBottom: tab.active ? "2px solid #388bfd" : "2px solid transparent", background: tab.active ? "rgba(22,27,34,0.55)" : "transparent" }}>
+                <span className="text-[10px] font-black" style={{ color: tab.tc }}>{tab.type}</span>
+                {tab.label}
+              </div>
+            ))}
+          </div>
+
+          {/* Code area */}
+          <div className="px-8 py-6 font-mono text-[13.5px] leading-[2.0] relative overflow-hidden" style={{ background: "#0d1117", minHeight: 320 }}>
+            <div className="absolute left-0 right-0 h-12 pointer-events-none animate-scanline" style={{ background: "linear-gradient(transparent,rgba(56,139,253,0.05),transparent)", opacity: 0.7 }} />
+            {CODE_LINES.map((line, li) => (
+              <motion.div key={line.n} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.7 + li * 0.06, duration: 0.25 }} className="flex">
+                <span className="select-none w-8 shrink-0 text-right mr-7 font-mono text-[12px]" style={{ color: "rgba(110,118,129,0.35)" }}>{line.n}</span>
+                <span>{line.tokens.map((tok, ti) => <span key={ti} style={{ color: tok.c }}>{tok.t}</span>)}</span>
+              </motion.div>
+            ))}
+            <motion.span animate={{ opacity: [1, 0] }} transition={{ duration: 0.55, repeat: Infinity, repeatType: "reverse" }} className="inline-block align-middle ml-0.5" style={{ width: 2, height: 17, background: "#79c0ff", borderRadius: 1 }} />
+          </div>
+
+          {/* Status bar */}
+          <div className="flex items-center justify-between px-6 py-2.5 text-[11.5px] font-medium" style={{ background: "rgba(31,111,235,0.75)", borderTop: "1px solid rgba(56,139,253,0.28)", color: "rgba(255,255,255,0.92)" }}>
+            <div className="flex items-center gap-5">
+              <span className="flex items-center gap-1.5"><Zap className="w-3 h-3" /> Synapstore Dev</span>
+              <span>TypeScript</span>
             </div>
-          ))}
-        </div>
-
-        {/* Code area */}
-        <div className="px-6 py-5 font-mono text-[13px] leading-[1.9] relative overflow-hidden" style={{ background: "#0d1117", minHeight: 290 }}>
-          {/* Scanline */}
-          <div className="absolute left-0 right-0 h-10 pointer-events-none animate-scanline" style={{ background: "linear-gradient(transparent,rgba(56,139,253,0.06),transparent)", opacity: 0.6 }} />
-          {CODE_LINES.map((line, li) => (
-            <motion.div key={line.n} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.8 + li * 0.065, duration: 0.22 }} className="flex">
-              <span className="select-none w-8 shrink-0 text-right mr-6 font-mono text-[12px]" style={{ color: "rgba(110,118,129,0.38)" }}>{line.n}</span>
-              <span>{line.tokens.map((tok, ti) => <span key={ti} style={{ color: tok.c }}>{tok.t}</span>)}</span>
-            </motion.div>
-          ))}
-          {/* Cursor */}
-          <motion.span animate={{ opacity: [1, 0] }} transition={{ duration: 0.55, repeat: Infinity, repeatType: "reverse" }} className="inline-block align-middle ml-0.5" style={{ width: 2, height: 16, background: "#79c0ff", borderRadius: 1 }} />
-        </div>
-
-        {/* Status bar */}
-        <div className="flex items-center justify-between px-5 py-2 text-[11px] font-medium" style={{ background: "rgba(31,111,235,0.72)", borderTop: "1px solid rgba(56,139,253,0.3)", color: "rgba(255,255,255,0.9)" }}>
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5"><Zap className="w-3 h-3" /> AgentHub Dev</span>
-            <span>TypeScript</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />Agent Ready</span>
-            <span>UTF-8</span>
+            <div className="flex items-center gap-5">
+              <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />Agent Ready</span>
+              <span>UTF-8</span>
+            </div>
           </div>
         </div>
       </div>
@@ -506,17 +538,17 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
   });
 
   // Smooth spring on scroll progress
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 60, damping: 20, restDelta: 0.001 });
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 50, damping: 18, restDelta: 0.001 });
 
   // Text floats up and fades out as editor rises over it
-  const textY       = useTransform(smoothProgress, [0.3, 0.75], [0, -80]);
-  const textOpacity = useTransform(smoothProgress, [0.3, 0.65], [1, 0]);
-  const textScale   = useTransform(smoothProgress, [0.3, 0.75], [1, 0.94]);
+  const textY       = useTransform(smoothProgress, [0.2, 0.65], [0, -120]);
+  const textOpacity = useTransform(smoothProgress, [0.18, 0.55], [1, 0]);
+  const textScale   = useTransform(smoothProgress, [0.2, 0.65], [1, 0.9]);
 
-  // Editor rises from below (parallax): starts 80px low, arrives at -20px
-  const editorY       = useTransform(smoothProgress, [0.2, 0.8], [80, -40]);
-  const editorScale   = useTransform(smoothProgress, [0.2, 0.55], [0.96, 1]);
-  const editorOpacity = useTransform(smoothProgress, [0.15, 0.38], [0, 1]);
+  // Editor rises dramatically from far below — GitHub-style cover-up
+  const editorY       = useTransform(smoothProgress, [0.05, 0.72], [340, -80]);
+  const editorScale   = useTransform(smoothProgress, [0.05, 0.5],  [0.84, 1.01]);
+  const editorOpacity = useTransform(smoothProgress, [0.03, 0.22], [0, 1]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -622,7 +654,7 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
         >
           <motion.div
             style={{ y: editorY, scale: editorScale, opacity: editorOpacity }}
-            className="w-full max-w-[720px]"
+            className="w-full max-w-[980px]"
           >
             {/* Purple bloom above editor — makes text appear to go behind it */}
             <div

@@ -46,7 +46,7 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
             src="/synapstore-logo-nobg.png"
             alt="Synapstore"
             className="object-contain transition-all group-hover:scale-105"
-            style={{ height: 44, filter: "invert(1) drop-shadow(0 0 8px rgba(56,139,253,0.5))", imageRendering: "crisp-edges" }}
+            style={{ height: 44, filter: "invert(1) brightness(1.25) drop-shadow(0 0 10px rgba(56,139,253,0.65))", imageRendering: "crisp-edges" }}
           />
         </button>
 
