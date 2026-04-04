@@ -16,28 +16,29 @@ type View = "home" | "marketplace" | "my-agents" | "builder" | "earnings";
 
 function AppContent() {
   const [activeView, setActiveView] = useState<View>("home");
+  const isHome = activeView === "home";
 
   const renderView = () => {
     switch (activeView) {
-      case "home": return <Home onNavigate={setActiveView} />;
+      case "home":       return <Home onNavigate={setActiveView} />;
       case "marketplace": return <Marketplace />;
-      case "my-agents": return <MyAgents />;
-      case "builder": return <Builder />;
-      case "earnings": return <Earnings />;
+      case "my-agents":  return <MyAgents />;
+      case "builder":    return <Builder />;
+      case "earnings":   return <Earnings />;
     }
   };
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background">
-      <Sidebar activeView={activeView} onNavigate={setActiveView} />
-      <main className="flex-1 ml-64 flex flex-col overflow-hidden">
+      {!isHome && <Sidebar activeView={activeView} onNavigate={setActiveView} />}
+      <main className={`flex-1 flex flex-col overflow-hidden ${!isHome ? "ml-64" : ""}`}>
         {renderView()}
       </main>
     </div>
   );
 }
 
-function App() {
+export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -47,5 +48,3 @@ function App() {
     </QueryClientProvider>
   );
 }
-
-export default App;
