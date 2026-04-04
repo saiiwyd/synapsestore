@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Check, Zap, Building2, Sparkles, ArrowLeft } from "lucide-react";
+import { Check, Zap, Building2, Sparkles } from "lucide-react";
 
 type View = "marketplace" | "my-agents" | "builder" | "earnings" | "pricing";
 interface PricingProps {
@@ -101,62 +101,26 @@ const FAQ = [
 
 export function Pricing({ onNavigate, onSignIn }: PricingProps) {
   return (
-    <div className="flex-1 flex flex-col overflow-hidden" style={{ background: "#0a0c12" }}>
-      {/* Top nav */}
+    <div className="flex-1 overflow-y-auto" style={{ background: "#0a0c12" }}>
+      {/* Page header */}
       <div
-        className="shrink-0 flex items-center justify-between px-8 h-14"
+        className="sticky top-0 z-30"
         style={{
-          background: "rgba(10,12,18,0.95)",
+          background: "rgba(10,12,18,0.97)",
           backdropFilter: "blur(20px)",
           borderBottom: "1px solid rgba(255,255,255,0.05)",
         }}
       >
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => onNavigate?.("marketplace")}
-            className="flex items-center gap-1.5 text-xs font-medium hover:opacity-70 transition-opacity"
-            style={{ color: "rgba(230,237,243,0.5)" }}
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back
-          </button>
-          <div className="w-px h-4" style={{ background: "rgba(255,255,255,0.08)" }} />
-          <button
-            onClick={() => onNavigate?.("marketplace")}
-            className="flex items-center gap-2"
-          >
-            <div
-              className="w-6 h-6 rounded-md flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg,#388bfd,#7c3aed)" }}
-            >
-              <Zap className="w-3.5 h-3.5 text-white" />
-            </div>
-            <span className="font-display text-sm font-black text-white tracking-tight">AgentHub</span>
-          </button>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => onSignIn?.("signin")}
-            className="px-3.5 py-1.5 rounded-md text-[13px] font-medium hover:text-white transition-colors"
-            style={{ color: "rgba(230,237,243,0.7)" }}
-          >
-            Sign in
-          </button>
-          <button
-            onClick={() => onSignIn?.("signup")}
-            className="px-4 py-1.5 rounded-md text-[13px] font-semibold text-white hover:opacity-90 transition-opacity"
-            style={{
-              background: "rgba(255,255,255,0.08)",
-              border: "1px solid rgba(240,246,252,0.12)",
-            }}
-          >
-            Sign up
-          </button>
+        <div className="max-w-screen-xl mx-auto px-6 py-4">
+          <div className="flex items-center gap-2 mb-0.5">
+            <span className="text-xs font-medium" style={{ color: "rgba(230,237,243,0.35)" }}>AgentHub</span>
+            <span style={{ color: "rgba(255,255,255,0.15)" }}>/</span>
+            <span className="text-xs font-semibold" style={{ color: "rgba(230,237,243,0.65)" }}>Pricing</span>
+          </div>
+          <h1 className="font-display text-xl font-bold text-white tracking-tight">Plans & Pricing</h1>
         </div>
       </div>
-
-      {/* Scrollable content */}
-      <div className="flex-1 overflow-y-auto px-8 py-10">
+      <div className="max-w-screen-xl mx-auto px-6 py-10">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
