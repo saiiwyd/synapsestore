@@ -80,27 +80,18 @@ export function Marketplace() {
   const rest = filtered.filter((a) => !a.featured);
 
   return (
-    <div
-      className="flex-1 overflow-y-auto relative"
-      style={{
-        background:
-          "radial-gradient(ellipse 130% 55% at 50% -5%, rgba(88,70,164,0.45) 0%, transparent 55%)," +
-          "radial-gradient(ellipse 70% 40% at 85% 8%, rgba(56,139,253,0.15) 0%, transparent 45%)," +
-          "radial-gradient(ellipse 50% 35% at 15% 18%, rgba(124,58,237,0.12) 0%, transparent 45%)," +
-          "#0a0c12",
-      }}
-    >
-      {/* Subtle dot grid overlay */}
+    <div className="flex-1 overflow-y-auto relative aurora-marketplace">
+      {/* Grid overlay */}
       <div className="absolute inset-0 grid-bg opacity-20 pointer-events-none" />
 
-      {/* Page header */}
+      {/* Page header — frosted so aurora bleeds through */}
       <div
         className="sticky top-0 z-30 relative"
         style={{
-          background: "rgba(10,12,18,0.75)",
-          backdropFilter: "blur(28px) saturate(180%)",
-          WebkitBackdropFilter: "blur(28px) saturate(180%)",
-          borderBottom: "1px solid rgba(255,255,255,0.05)",
+          background: "rgba(6,8,9,0.55)",
+          backdropFilter: "blur(32px) saturate(200%)",
+          WebkitBackdropFilter: "blur(32px) saturate(200%)",
+          borderBottom: "1px solid rgba(255,255,255,0.07)",
         }}
       >
         <div className="max-w-screen-xl mx-auto px-6 pt-5 pb-4">
@@ -112,7 +103,7 @@ export function Marketplace() {
                 <span style={{ color: "rgba(255,255,255,0.15)" }}>/</span>
                 <span className="text-xs font-semibold" style={{ color: "rgba(230,237,243,0.65)" }}>Marketplace</span>
               </div>
-              <h1 className="font-display text-xl font-bold text-white tracking-tight">Browse AI Agents</h1>
+              <h1 className="font-display text-xl font-bold text-white tracking-tight text-emerge">Browse AI Agents</h1>
             </div>
             <div className="flex items-center gap-2">
               <div

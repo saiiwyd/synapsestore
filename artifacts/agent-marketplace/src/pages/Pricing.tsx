@@ -101,14 +101,17 @@ const FAQ = [
 
 export function Pricing({ onNavigate, onSignIn }: PricingProps) {
   return (
-    <div className="flex-1 overflow-y-auto" style={{ background: "#0a0c12" }}>
-      {/* Page header */}
+    <div className="flex-1 overflow-y-auto relative aurora-pricing">
+      {/* Grid overlay */}
+      <div className="absolute inset-0 grid-bg opacity-20 pointer-events-none" />
+      {/* Page header — frosted so aurora bleeds through */}
       <div
-        className="sticky top-0 z-30"
+        className="sticky top-0 z-30 relative"
         style={{
-          background: "rgba(10,12,18,0.97)",
-          backdropFilter: "blur(20px)",
-          borderBottom: "1px solid rgba(255,255,255,0.05)",
+          background: "rgba(6,8,9,0.55)",
+          backdropFilter: "blur(32px) saturate(200%)",
+          WebkitBackdropFilter: "blur(32px) saturate(200%)",
+          borderBottom: "1px solid rgba(255,255,255,0.07)",
         }}
       >
         <div className="max-w-screen-xl mx-auto px-6 py-4">
@@ -117,7 +120,7 @@ export function Pricing({ onNavigate, onSignIn }: PricingProps) {
             <span style={{ color: "rgba(255,255,255,0.15)" }}>/</span>
             <span className="text-xs font-semibold" style={{ color: "rgba(230,237,243,0.65)" }}>Pricing</span>
           </div>
-          <h1 className="font-display text-xl font-bold text-white tracking-tight">Plans & Pricing</h1>
+          <h1 className="font-display text-xl font-bold text-white tracking-tight text-emerge">Plans & Pricing</h1>
         </div>
       </div>
       <div className="max-w-screen-xl mx-auto px-6 py-10">
@@ -139,7 +142,7 @@ export function Pricing({ onNavigate, onSignIn }: PricingProps) {
             <Sparkles className="w-3 h-3" />
             Simple, transparent pricing
           </div>
-          <h1 className="font-display text-3xl font-bold text-white tracking-tight mb-3">
+          <h1 className="font-display text-3xl font-bold text-white tracking-tight mb-3 text-emerge-delay">
             Pay as you grow,{" "}
             <span
               style={{

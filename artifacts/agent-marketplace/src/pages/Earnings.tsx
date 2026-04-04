@@ -14,14 +14,17 @@ const TRANSACTIONS = [
 
 export function Earnings() {
   return (
-    <div className="flex-1 overflow-y-auto" style={{ background: "#0a0c12" }}>
-      {/* Page header */}
+    <div className="flex-1 overflow-y-auto relative aurora-earnings">
+      {/* Grid overlay */}
+      <div className="absolute inset-0 grid-bg opacity-20 pointer-events-none" />
+      {/* Page header — frosted so aurora bleeds through */}
       <div
-        className="sticky top-0 z-30"
+        className="sticky top-0 z-30 relative"
         style={{
-          background: "rgba(10,12,18,0.97)",
-          backdropFilter: "blur(20px)",
-          borderBottom: "1px solid rgba(255,255,255,0.05)",
+          background: "rgba(6,8,9,0.55)",
+          backdropFilter: "blur(32px) saturate(200%)",
+          WebkitBackdropFilter: "blur(32px) saturate(200%)",
+          borderBottom: "1px solid rgba(255,255,255,0.07)",
         }}
       >
         <div className="max-w-screen-xl mx-auto px-6 py-4">
@@ -32,7 +35,7 @@ export function Earnings() {
                 <span style={{ color: "rgba(255,255,255,0.15)" }}>/</span>
                 <span className="text-xs font-semibold" style={{ color: "rgba(230,237,243,0.65)" }}>Earnings</span>
               </div>
-              <h1 className="font-display text-xl font-bold text-white tracking-tight">NIT-Coin Wallet</h1>
+              <h1 className="font-display text-xl font-bold text-white tracking-tight text-emerge">NIT-Coin Wallet</h1>
             </div>
             <button
               className="flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 rounded-lg transition-all hover:opacity-90"

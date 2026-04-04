@@ -216,7 +216,7 @@ export function Builder() {
   };
 
   return (
-    <div className="flex flex-1 h-full overflow-hidden">
+    <div className="flex flex-1 h-full overflow-hidden aurora-builder relative">
       <div
         className="w-56 h-full flex flex-col shrink-0 border-r border-white/5 overflow-y-auto"
         style={{ background: "rgba(10,12,17,0.6)", backdropFilter: "blur(12px)" }}
