@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Sidebar } from "@/components/Sidebar";
+import { Home } from "@/pages/Home";
 import { Marketplace } from "@/pages/Marketplace";
 import { MyAgents } from "@/pages/MyAgents";
 import { Builder } from "@/pages/Builder";
@@ -11,13 +12,14 @@ import "@xyflow/react/dist/style.css";
 
 const queryClient = new QueryClient();
 
-type View = "marketplace" | "my-agents" | "builder" | "earnings";
+type View = "home" | "marketplace" | "my-agents" | "builder" | "earnings";
 
 function AppContent() {
-  const [activeView, setActiveView] = useState<View>("marketplace");
+  const [activeView, setActiveView] = useState<View>("home");
 
   const renderView = () => {
     switch (activeView) {
+      case "home": return <Home onNavigate={setActiveView} />;
       case "marketplace": return <Marketplace />;
       case "my-agents": return <MyAgents />;
       case "builder": return <Builder />;
