@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "odIku_Juxmm7JchanxHoE"
+uri = "file://artifacts/agent-marketplace/public/synapstore-github-pages.zip"
+type = "unspecified"
+title = "Synapstore — GitHub Pages Deploy (ZIP)"
