@@ -94,29 +94,20 @@ export function Marketplace() {
           borderBottom: "1px solid rgba(255,255,255,0.07)",
         }}
       >
-        <div className="max-w-screen-xl mx-auto px-6 pt-5 pb-4">
-          {/* Title row */}
-          <div className="flex items-center gap-4 mb-4">
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-0.5">
-                <span className="text-xs font-medium" style={{ color: "rgba(230,237,243,0.35)" }}>AgentHub</span>
-                <span style={{ color: "rgba(255,255,255,0.15)" }}>/</span>
-                <span className="text-xs font-semibold" style={{ color: "rgba(230,237,243,0.65)" }}>Marketplace</span>
-              </div>
-              <h1 className="font-display text-xl font-bold text-white tracking-tight text-emerge">Browse AI Agents</h1>
-            </div>
+        <div className="max-w-screen-xl mx-auto px-6 py-3">
+          {/* Slim breadcrumb row */}
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div
-                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-                style={{
-                  background: "rgba(56,139,253,0.1)",
-                  border: "1px solid rgba(56,139,253,0.2)",
-                  color: "#58a6ff",
-                }}
-              >
-                <Flame className="w-3 h-3" />
-                {AGENTS.length} Live
-              </div>
+              <span className="text-xs font-medium" style={{ color: "rgba(230,237,243,0.35)" }}>AgentHub</span>
+              <span style={{ color: "rgba(255,255,255,0.15)" }}>/</span>
+              <span className="text-xs font-semibold" style={{ color: "rgba(230,237,243,0.65)" }}>Marketplace</span>
+            </div>
+            <div
+              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
+              style={{ background: "rgba(52,211,153,0.08)", border: "1px solid rgba(52,211,153,0.2)", color: "#34d399" }}
+            >
+              <Flame className="w-3 h-3" />
+              {AGENTS.length} Live
             </div>
           </div>
 
@@ -175,8 +166,22 @@ export function Marketplace() {
         </div>
       </div>
 
+      {/* ── GitHub Actions-style hero ── */}
+      <div className="max-w-screen-xl mx-auto px-6 pt-14 pb-10 text-center relative z-10">
+        <div className="flex items-center justify-center gap-2.5 mb-5">
+          <span className="w-2 h-2 rounded-full" style={{ background: "#34d399", boxShadow: "0 0 10px rgba(52,211,153,0.8)" }} />
+          <span className="text-[11px] font-bold tracking-[0.22em] uppercase" style={{ color: "rgba(52,211,153,0.65)" }}>AI Marketplace</span>
+        </div>
+        <h1 className="font-display text-5xl font-black text-white tracking-tight leading-[1.05] mb-5 text-emerge">
+          Find the perfect AI agent<br />for any task
+        </h1>
+        <p className="text-base leading-relaxed max-w-lg mx-auto" style={{ color: "rgba(230,237,243,0.45)" }}>
+          Browse 2,400+ specialized agents. Hire in seconds, pay per result.
+        </p>
+      </div>
+
       {/* Content */}
-      <div className="max-w-screen-xl mx-auto px-6 py-6">
+      <div className="max-w-screen-xl mx-auto px-6 pb-10">
         {/* Featured */}
         {featured.length > 0 && (
           <section className="mb-8">

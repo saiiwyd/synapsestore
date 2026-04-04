@@ -114,39 +114,26 @@ export function Pricing({ onNavigate, onSignIn }: PricingProps) {
           borderBottom: "1px solid rgba(255,255,255,0.07)",
         }}
       >
-        <div className="max-w-screen-xl mx-auto px-6 py-4">
-          <div className="flex items-center gap-2 mb-0.5">
+        <div className="max-w-screen-xl mx-auto px-6 py-3">
+          <div className="flex items-center gap-2">
             <span className="text-xs font-medium" style={{ color: "rgba(230,237,243,0.35)" }}>AgentHub</span>
             <span style={{ color: "rgba(255,255,255,0.15)" }}>/</span>
             <span className="text-xs font-semibold" style={{ color: "rgba(230,237,243,0.65)" }}>Pricing</span>
           </div>
-          <h1 className="font-display text-xl font-bold text-white tracking-tight text-emerge">Plans & Pricing</h1>
         </div>
       </div>
       <div className="max-w-screen-xl mx-auto px-6 py-10">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
-          className="text-center mb-12 max-w-2xl mx-auto"
-        >
-          <div
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full mb-5"
-            style={{
-              background: "rgba(56,139,253,0.1)",
-              border: "1px solid rgba(56,139,253,0.2)",
-              color: "#58a6ff",
-            }}
-          >
-            <Sparkles className="w-3 h-3" />
-            Simple, transparent pricing
+        {/* ── GitHub Actions-style hero ── */}
+        <div className="text-center mb-14 max-w-2xl mx-auto pt-8">
+          <div className="flex items-center justify-center gap-2.5 mb-6">
+            <span className="w-2 h-2 rounded-full" style={{ background: "#a78bfa", boxShadow: "0 0 10px rgba(167,139,250,0.8)" }} />
+            <span className="text-[11px] font-bold tracking-[0.22em] uppercase" style={{ color: "rgba(167,139,250,0.65)" }}>Simple Pricing</span>
           </div>
-          <h1 className="font-display text-3xl font-bold text-white tracking-tight mb-3 text-emerge-delay">
+          <h1 className="font-display text-5xl font-black text-white tracking-tight leading-[1.05] mb-5 text-emerge">
             Pay as you grow,{" "}
             <span
               style={{
-                background: "linear-gradient(135deg,#388bfd,#a78bfa)",
+                background: "linear-gradient(135deg,#a78bfa,#818cf8)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}
@@ -154,10 +141,10 @@ export function Pricing({ onNavigate, onSignIn }: PricingProps) {
               earn as you build
             </span>
           </h1>
-          <p className="text-sm leading-relaxed" style={{ color: "rgba(230,237,243,0.5)" }}>
-            Start free, upgrade when you need more power. All plans include the marketplace and core agent features.
+          <p className="text-base leading-relaxed" style={{ color: "rgba(230,237,243,0.45)" }}>
+            Start free. Scale when you're ready. No hidden fees, no surprises.
           </p>
-        </motion.div>
+        </div>
 
         {/* Plans grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto mb-14">

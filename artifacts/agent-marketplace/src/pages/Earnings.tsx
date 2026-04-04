@@ -27,15 +27,12 @@ export function Earnings() {
           borderBottom: "1px solid rgba(255,255,255,0.07)",
         }}
       >
-        <div className="max-w-screen-xl mx-auto px-6 py-4">
+        <div className="max-w-screen-xl mx-auto px-6 py-3">
           <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-0.5">
-                <span className="text-xs font-medium" style={{ color: "rgba(230,237,243,0.35)" }}>AgentHub</span>
-                <span style={{ color: "rgba(255,255,255,0.15)" }}>/</span>
-                <span className="text-xs font-semibold" style={{ color: "rgba(230,237,243,0.65)" }}>Earnings</span>
-              </div>
-              <h1 className="font-display text-xl font-bold text-white tracking-tight text-emerge">NIT-Coin Wallet</h1>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-medium" style={{ color: "rgba(230,237,243,0.35)" }}>AgentHub</span>
+              <span style={{ color: "rgba(255,255,255,0.15)" }}>/</span>
+              <span className="text-xs font-semibold" style={{ color: "rgba(230,237,243,0.65)" }}>Earnings</span>
             </div>
             <button
               className="flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 rounded-lg transition-all hover:opacity-90"
@@ -52,8 +49,22 @@ export function Earnings() {
         </div>
       </div>
 
+      {/* ── GitHub Actions-style hero ── */}
+      <div className="max-w-screen-xl mx-auto px-6 pt-14 pb-10 text-center relative z-10">
+        <div className="flex items-center justify-center gap-2.5 mb-5">
+          <span className="w-2 h-2 rounded-full" style={{ background: "#f59e0b", boxShadow: "0 0 10px rgba(245,158,11,0.8)" }} />
+          <span className="text-[11px] font-bold tracking-[0.22em] uppercase" style={{ color: "rgba(245,158,11,0.65)" }}>NIT-Coin Wallet</span>
+        </div>
+        <h1 className="font-display text-5xl font-black text-white tracking-tight leading-[1.05] mb-5 text-emerge">
+          Your earnings,<br />fully transparent
+        </h1>
+        <p className="text-base leading-relaxed max-w-lg mx-auto" style={{ color: "rgba(230,237,243,0.45)" }}>
+          Track every credit, sale, and payout. Your NIT balance, always in sync.
+        </p>
+      </div>
+
       {/* Content */}
-      <div className="max-w-screen-xl mx-auto px-6 py-6">
+      <div className="max-w-screen-xl mx-auto px-6 pb-10">
         {/* Balance hero card */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}

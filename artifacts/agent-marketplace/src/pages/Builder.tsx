@@ -222,7 +222,11 @@ export function Builder() {
         style={{ background: "rgba(10,12,17,0.6)", backdropFilter: "blur(12px)" }}
       >
         <div className="p-4 border-b border-white/5">
-          <h2 className="font-display text-xs font-bold uppercase tracking-widest" style={{ color: "rgba(230,237,243,0.6)" }}>Building Blocks</h2>
+          <div className="flex items-center gap-1.5 mb-2">
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#34d399", boxShadow: "0 0 6px rgba(52,211,153,0.8)" }} />
+            <span className="text-[9px] font-black tracking-[0.2em] uppercase" style={{ color: "rgba(52,211,153,0.6)" }}>Agent Builder</span>
+          </div>
+          <h2 className="font-display text-sm font-black text-white tracking-tight text-emerge-fast">Building Blocks</h2>
           <p className="text-[10px] mt-0.5" style={{ color: "rgba(230,237,243,0.3)" }}>Drag or click to add</p>
         </div>
         <div className="p-3 space-y-2 flex-1">
