@@ -669,70 +669,169 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
       {/* ═══════════ STATS ═══════════ */}
       <StatsSection />
 
-      {/* ═══════════ HOW IT WORKS ═══════════ */}
-      <section className="px-8 py-28" style={{ background: "#0a0c12" }}>
-        <div className="max-w-5xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-20">
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] mb-4" style={{ color: "#388bfd" }}>How it works</p>
-            <h2 className="font-display font-bold text-white mb-5" style={{ fontSize: "clamp(2rem,4.5vw,3.2rem)", lineHeight: 1.08, letterSpacing: "-0.022em" }}>
-              From task to result in{" "}
-              <span style={{ background: "linear-gradient(135deg,#79c0ff,#58a6ff)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>minutes</span>
-            </h2>
-            <p className="text-[15px] max-w-lg mx-auto" style={{ color: "#6e7681" }}>No complicated setup. No learning curve. Describe what you need, and the agent handles the rest.</p>
-          </motion.div>
+      {/* ═══════════ HOW IT WORKS — GitHub peek-up style ═══════════ */}
+      <section className="relative" style={{ background: "#0a0c12", paddingTop: "7rem", overflow: "hidden" }}>
+        {/* Back-glow behind the window */}
+        <div className="absolute bottom-0 inset-x-0 pointer-events-none" style={{ height: 520, background: "radial-gradient(ellipse 75% 80% at 50% 100%, rgba(56,139,253,0.22) 0%, rgba(88,70,164,0.18) 40%, transparent 70%)", filter: "blur(24px)" }} />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {HOW_IT_WORKS.map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <GlowCard key={item.step} color={item.color} delay={i * 0.1}>
-                  <div className="flex items-start gap-5">
-                    <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${item.color}12`, border: `1px solid ${item.color}30`, boxShadow: `0 0 24px ${item.color}25,inset 0 1px 0 ${item.color}18` }}>
-                      <Icon className="w-6 h-6" style={{ color: item.color, filter: `drop-shadow(0 0 7px ${item.color}90)` }} />
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-black font-mono tracking-[0.22em] mb-2" style={{ color: item.color }}>{item.step}</p>
-                      <h3 className="font-display font-bold text-white text-[15px] mb-2.5 leading-tight">{item.title}</h3>
-                      <p className="text-[13px] leading-relaxed" style={{ color: "#6e7681" }}>{item.desc}</p>
-                    </div>
+        {/* Centered text */}
+        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+          className="relative z-10 text-center px-8 mb-16">
+          <motion.div initial={{ scale: 0.7, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
+            className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-8"
+            style={{ background: "linear-gradient(135deg,rgba(56,139,253,0.18),rgba(124,58,237,0.22))", border: "1px solid rgba(56,139,253,0.28)", boxShadow: "0 0 44px rgba(56,139,253,0.25)" }}>
+            <Bot className="w-8 h-8" style={{ color: "#79c0ff", filter: "drop-shadow(0 0 8px rgba(121,192,255,0.8))" }} />
+          </motion.div>
+          <h2 className="font-display font-bold text-white mb-5" style={{ fontSize: "clamp(2rem,4.5vw,3.2rem)", lineHeight: 1.08, letterSpacing: "-0.022em" }}>
+            From task to result in{" "}
+            <span style={{ background: "linear-gradient(135deg,#79c0ff,#58a6ff)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>minutes</span>
+          </h2>
+          <p className="text-[16px] max-w-xl mx-auto" style={{ color: "#8b949e", lineHeight: 1.75 }}>No complicated setup. No learning curve. Describe what you need, and the agent handles the rest.</p>
+        </motion.div>
+
+        {/* Floating window — peeks up from bottom */}
+        <motion.div initial={{ opacity: 0, y: 80 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.85, ease: [0.23, 1, 0.32, 1], delay: 0.2 }}
+          className="relative z-20 px-6" style={{ marginBottom: "-5rem" }}>
+          <div className="max-w-[940px] mx-auto">
+            {/* Glass bezel — top only, no bottom border */}
+            <div className="rounded-t-[22px] p-[2px] pb-0" style={{
+              background: "linear-gradient(160deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.09) 100%)",
+              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18), inset 1px 0 0 rgba(255,255,255,0.08), inset -1px 0 0 rgba(255,255,255,0.06)",
+            }}>
+              <div className="rounded-t-[20px] overflow-hidden" style={{ background: "#0d1117", border: "1px solid rgba(48,54,61,0.8)", borderBottom: "none" }}>
+                {/* Titlebar */}
+                <div className="flex items-center gap-3 px-5 py-3.5" style={{ background: "#161b22", borderBottom: "1px solid rgba(48,54,61,0.65)" }}>
+                  <div className="flex gap-2">
+                    <div className="w-3 h-3 rounded-full" style={{ background: "#ff5f57" }} />
+                    <div className="w-3 h-3 rounded-full" style={{ background: "#ffbd2e" }} />
+                    <div className="w-3 h-3 rounded-full" style={{ background: "#28c840" }} />
                   </div>
-                </GlowCard>
-              );
-            })}
+                  <span className="text-[12px] font-medium" style={{ color: "rgba(139,148,158,0.75)" }}>Synapstore — Marketplace</span>
+                </div>
+                {/* Toolbar */}
+                <div className="flex items-center gap-3 px-5 py-3" style={{ background: "#0d1117", borderBottom: "1px solid rgba(48,54,61,0.5)" }}>
+                  <div className="flex items-center gap-2 flex-1 max-w-xs px-3 py-1.5 rounded-md" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(48,54,61,0.75)" }}>
+                    <Search className="w-3.5 h-3.5 shrink-0" style={{ color: "#6e7681" }} />
+                    <span className="text-[12px]" style={{ color: "#6e7681" }}>Search agents...</span>
+                  </div>
+                  {["Category ↓", "Rating ↓", "Price ↓"].map(f => (
+                    <div key={f} className="px-3 py-1.5 rounded-md text-[12px] font-medium select-none" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(48,54,61,0.7)", color: "#8b949e" }}>{f}</div>
+                  ))}
+                  <div className="ml-auto px-3 py-1.5 rounded-md text-[12px] font-semibold" style={{ background: "rgba(56,139,253,0.15)", border: "1px solid rgba(56,139,253,0.3)", color: "#79c0ff" }}>+ New Agent</div>
+                </div>
+                {/* Table header */}
+                <div className="grid px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider select-none" style={{ gridTemplateColumns: "2fr 1fr 1fr 1fr 120px", background: "#0d1117", borderBottom: "1px solid rgba(48,54,61,0.4)", color: "#6e7681" }}>
+                  <span>Agent</span><span>Category</span><span>Rating</span><span>Tasks Done</span><span />
+                </div>
+                {/* Rows */}
+                {[
+                  { name: "Refund Finder Pro",    cat: "Legal",     catC: "#388bfd", rating: "4.9", tasks: "2,341", icon: "💼", step: HOW_IT_WORKS[0] },
+                  { name: "Cold Email Outreach",  cat: "Sales",     catC: "#34d399", rating: "4.8", tasks: "1,804", icon: "📧", step: HOW_IT_WORKS[1] },
+                  { name: "Code Review Agent",    cat: "Dev",       catC: "#a78bfa", rating: "4.9", tasks: "3,105", icon: "⚙️", step: HOW_IT_WORKS[2] },
+                  { name: "Data Analyst AI",      cat: "Analytics", catC: "#f59e0b", rating: "4.7", tasks: "988",   icon: "📊", step: HOW_IT_WORKS[3] },
+                ].map((agent, i) => (
+                  <div key={i} className="grid items-center px-5 py-4 group transition-colors duration-100"
+                    style={{ gridTemplateColumns: "2fr 1fr 1fr 1fr 120px", borderBottom: "1px solid rgba(48,54,61,0.3)", background: "transparent" }}
+                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.02)"}
+                    onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = "transparent"}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl flex items-center justify-center text-[15px] shrink-0" style={{ background: `${agent.catC}12`, border: `1px solid ${agent.catC}28` }}>{agent.icon}</div>
+                      <div>
+                        <p className="text-[13px] font-semibold" style={{ color: "#e6edf3" }}>{agent.name}</p>
+                        <p className="text-[11px] mt-0.5" style={{ color: "#6e7681" }}>{agent.step.desc.slice(0, 48)}…</p>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full w-fit" style={{ background: `${agent.catC}12`, color: agent.catC, border: `1px solid ${agent.catC}25` }}>{agent.cat}</span>
+                    <span className="text-[13px] font-semibold" style={{ color: "#f59e0b" }}>★ {agent.rating}</span>
+                    <span className="text-[13px]" style={{ color: "#8b949e" }}>{agent.tasks}</span>
+                    <button className="px-4 py-1.5 rounded-md text-[12px] font-semibold transition-all duration-100 hover:brightness-110" style={{ background: "rgba(56,139,253,0.14)", border: "1px solid rgba(56,139,253,0.28)", color: "#79c0ff" }}>Hire →</button>
+                  </div>
+                ))}
+                {/* bottom fade */}
+                <div className="h-12" style={{ background: "linear-gradient(to bottom, transparent, #0d1117)" }} />
+              </div>
+            </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
-      {/* ═══════════ FEATURES ═══════════ */}
-      <section className="px-8 py-28" style={{ background: "#0d1117", borderTop: "1px solid rgba(48,54,61,0.5)" }}>
-        <div className="max-w-5xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-20">
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] mb-4" style={{ color: "#a78bfa" }}>Platform</p>
-            <h2 className="font-display font-bold text-white mb-5" style={{ fontSize: "clamp(2rem,4.5vw,3.2rem)", lineHeight: 1.08, letterSpacing: "-0.022em" }}>
-              Built for{" "}
-              <span style={{ background: "linear-gradient(135deg,#c4b5fd,#a78bfa)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>builders and hirers</span>
-            </h2>
-            <p className="text-[15px] max-w-lg mx-auto" style={{ color: "#6e7681" }}>All the tools you need to hire AI agents — or build and monetize your own.</p>
-          </motion.div>
+      {/* ═══════════ FEATURES — GitHub peek-up style ═══════════ */}
+      <section className="relative" style={{ background: "#0d1117", paddingTop: "10rem", overflow: "hidden", borderTop: "1px solid rgba(48,54,61,0.45)" }}>
+        {/* Back-glow */}
+        <div className="absolute bottom-0 inset-x-0 pointer-events-none" style={{ height: 540, background: "radial-gradient(ellipse 75% 80% at 50% 100%, rgba(124,58,237,0.24) 0%, rgba(88,70,164,0.18) 40%, transparent 68%)", filter: "blur(24px)" }} />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {FEATURES.map((f, i) => {
-              const Icon = f.icon;
-              return (
-                <GlowCard key={f.title} color={f.color} delay={i * 0.07}>
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-5" style={{ background: `${f.color}12`, border: `1px solid ${f.color}28`, boxShadow: `0 0 22px ${f.color}22` }}>
-                    <Icon className="w-5 h-5" style={{ color: f.color, filter: `drop-shadow(0 0 6px ${f.color}90)` }} />
+        {/* Centered text */}
+        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+          className="relative z-10 text-center px-8 mb-16">
+          <motion.div initial={{ scale: 0.7, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
+            className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-8"
+            style={{ background: "linear-gradient(135deg,rgba(124,58,237,0.2),rgba(167,139,250,0.18))", border: "1px solid rgba(124,58,237,0.3)", boxShadow: "0 0 44px rgba(124,58,237,0.28)" }}>
+            <Wrench className="w-8 h-8" style={{ color: "#c4b5fd", filter: "drop-shadow(0 0 8px rgba(167,139,250,0.8))" }} />
+          </motion.div>
+          <h2 className="font-display font-bold text-white mb-5" style={{ fontSize: "clamp(2rem,4.5vw,3.2rem)", lineHeight: 1.08, letterSpacing: "-0.022em" }}>
+            Built for{" "}
+            <span style={{ background: "linear-gradient(135deg,#c4b5fd,#a78bfa)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>builders and hirers</span>
+          </h2>
+          <p className="text-[16px] max-w-xl mx-auto" style={{ color: "#8b949e", lineHeight: 1.75 }}>
+            All the tools you need to hire AI agents — or build and monetize your own.
+          </p>
+        </motion.div>
+
+        {/* Floating window — peeks up from bottom */}
+        <motion.div initial={{ opacity: 0, y: 80 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.85, ease: [0.23, 1, 0.32, 1], delay: 0.2 }}
+          className="relative z-20 px-6" style={{ marginBottom: "-5rem" }}>
+          <div className="max-w-[940px] mx-auto">
+            <div className="rounded-t-[22px] p-[2px] pb-0" style={{
+              background: "linear-gradient(160deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.04) 50%, rgba(255,255,255,0.09) 100%)",
+              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18), inset 1px 0 0 rgba(255,255,255,0.08), inset -1px 0 0 rgba(255,255,255,0.06)",
+            }}>
+              <div className="rounded-t-[20px] overflow-hidden" style={{ background: "#0a0c12", border: "1px solid rgba(48,54,61,0.8)", borderBottom: "none" }}>
+                {/* Titlebar */}
+                <div className="flex items-center gap-3 px-5 py-3.5" style={{ background: "#161b22", borderBottom: "1px solid rgba(48,54,61,0.65)" }}>
+                  <div className="flex gap-2">
+                    <div className="w-3 h-3 rounded-full" style={{ background: "#ff5f57" }} />
+                    <div className="w-3 h-3 rounded-full" style={{ background: "#ffbd2e" }} />
+                    <div className="w-3 h-3 rounded-full" style={{ background: "#28c840" }} />
                   </div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <h3 className="font-display font-bold text-white text-[14px]">{f.title}</h3>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ background: `${f.color}12`, border: `1px solid ${f.color}25`, color: f.color }}>{f.tag}</span>
-                  </div>
-                  <p className="text-[13px] leading-relaxed" style={{ color: "#6e7681" }}>{f.desc}</p>
-                </GlowCard>
-              );
-            })}
+                  <span className="text-[12px] font-medium" style={{ color: "rgba(139,148,158,0.75)" }}>Synapstore — Visual Builder</span>
+                </div>
+                {/* Builder tabs */}
+                <div className="flex items-center gap-1 px-5 py-0" style={{ background: "#0d1117", borderBottom: "1px solid rgba(48,54,61,0.5)" }}>
+                  {["My Agents", "Templates", "Live Canvas", "Settings"].map((t, i) => (
+                    <div key={t} className="px-4 py-3 text-[12.5px] font-medium cursor-pointer select-none" style={{ color: i === 2 ? "#e6edf3" : "#6e7681", borderBottom: i === 2 ? "2px solid #a78bfa" : "2px solid transparent" }}>{t}</div>
+                  ))}
+                </div>
+                {/* Canvas area with feature cards */}
+                <div className="grid grid-cols-3 gap-px p-px" style={{ background: "rgba(48,54,61,0.4)" }}>
+                  {FEATURES.map((f, i) => {
+                    const Icon = f.icon;
+                    return (
+                      <div key={f.title} className="relative flex flex-col p-5 group cursor-pointer transition-colors duration-150"
+                        style={{ background: "#0d1117" }}
+                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.025)"}
+                        onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = "#0d1117"}>
+                        <div className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${f.color}40, transparent)` }} />
+                        <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-4 shrink-0" style={{ background: `${f.color}12`, border: `1px solid ${f.color}28` }}>
+                          <Icon className="w-4.5 h-4.5" style={{ color: f.color }} />
+                        </div>
+                        <div className="flex items-center gap-2 mb-2">
+                          <p className="text-[13px] font-semibold" style={{ color: "#e6edf3" }}>{f.title}</p>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0" style={{ background: `${f.color}12`, border: `1px solid ${f.color}22`, color: f.color }}>{f.tag}</span>
+                        </div>
+                        <p className="text-[12px] leading-relaxed" style={{ color: "#6e7681" }}>{f.desc}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+                {/* bottom fade */}
+                <div className="h-10" style={{ background: "linear-gradient(to bottom, transparent, #0a0c12)" }} />
+              </div>
+            </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ═══════════ CTA ═══════════ */}
