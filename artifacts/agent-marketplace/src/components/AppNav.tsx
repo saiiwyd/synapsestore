@@ -1,8 +1,8 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Search, ChevronDown, Bell, Store, Bot, Wrench,
-  Coins, Tag, ArrowLeft,
+  Search, Bell, Store, Bot, Wrench,
+  Coins, Tag, Menu, X,
 } from "lucide-react";
 
 export type View = "home" | "marketplace" | "my-agents" | "builder" | "earnings" | "pricing";
@@ -23,152 +23,279 @@ const NAV_LINKS: { label: string; view: View; icon: React.ElementType }[] = [
 
 export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
   const [search, setSearch] = useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleNav = (v: View) => {
+    onNavigate(v);
+    setMobileOpen(false);
+  };
 
   return (
-    <header
-      className="fixed top-0 left-0 right-0 z-50"
-      style={{
-        background: "rgba(10,12,18,0.95)",
-        backdropFilter: "blur(28px) saturate(180%)",
-        WebkitBackdropFilter: "blur(28px) saturate(180%)",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-        boxShadow: "0 1px 0 rgba(56,139,253,0.04), 0 8px 32px rgba(0,0,0,0.4)",
-      }}
-    >
-      <div className="max-w-screen-2xl mx-auto px-6 h-14 flex items-center gap-4">
+    <>
+      <header
+        className="fixed top-0 left-0 right-0 z-50"
+        style={{
+          background: "rgba(10,12,18,0.97)",
+          backdropFilter: "blur(28px) saturate(180%)",
+          WebkitBackdropFilter: "blur(28px) saturate(180%)",
+          borderBottom: "1px solid rgba(255,255,255,0.06)",
+          boxShadow: "0 1px 0 rgba(56,139,253,0.04), 0 8px 32px rgba(0,0,0,0.4)",
+        }}
+      >
+        <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-3">
 
-        {/* Logo */}
-        <button
-          onClick={() => onNavigate("home")}
-          className="flex items-center gap-2 shrink-0 group"
-        >
-          <img
-            src={`${import.meta.env.BASE_URL}synapstore-logo-nobg.png`}
-            alt="Synapstore"
-            className="object-contain transition-all group-hover:scale-105"
-            style={{ height: 44, filter: "invert(1) brightness(1.25) drop-shadow(0 0 10px rgba(56,139,253,0.65))", imageRendering: "crisp-edges" }}
-          />
-        </button>
-
-        {/* Divider */}
-        <div className="w-px h-5 shrink-0" style={{ background: "rgba(255,255,255,0.08)" }} />
-
-        {/* Nav links */}
-        <nav className="flex items-center gap-0.5 flex-1">
-          {NAV_LINKS.map((link) => {
-            const isActive = activeView === link.view;
-            return (
-              <button
-                key={link.view}
-                onClick={() => onNavigate(link.view)}
-                className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium transition-all duration-150"
-                style={{
-                  color: isActive ? "#e6edf3" : "rgba(230,237,243,0.55)",
-                  background: isActive ? "rgba(255,255,255,0.07)" : "transparent",
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive) {
-                    (e.currentTarget as HTMLElement).style.color = "#e6edf3";
-                    (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.05)";
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive) {
-                    (e.currentTarget as HTMLElement).style.color = "rgba(230,237,243,0.55)";
-                    (e.currentTarget as HTMLElement).style.background = "transparent";
-                  }
-                }}
-              >
-                {link.label}
-                {isActive && (
-                  <motion.div
-                    layoutId="app-nav-indicator"
-                    className="absolute inset-x-2 -bottom-[9px] h-px"
-                    style={{ background: "linear-gradient(90deg, transparent, #388bfd, transparent)" }}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Right side */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Search */}
-          <div
-            className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] transition-all"
-            style={{
-              background: "rgba(255,255,255,0.04)",
-              border: "1px solid rgba(255,255,255,0.07)",
-              color: "rgba(110,118,129,0.75)",
-              minWidth: 180,
-            }}
+          {/* Logo */}
+          <button
+            onClick={() => handleNav("home")}
+            className="flex items-center gap-2 shrink-0 group"
           >
-            <Search className="w-3.5 h-3.5 shrink-0" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search or jump to..."
-              className="flex-1 bg-transparent text-[13px] outline-none placeholder-transparent"
-              style={{ color: "rgba(230,237,243,0.7)" }}
+            <img
+              src={`${import.meta.env.BASE_URL}synapstore-logo-nobg.png`}
+              alt="Synapstore"
+              className="object-contain transition-all group-hover:scale-105"
+              style={{ height: 38, filter: "invert(1) brightness(1.25) drop-shadow(0 0 10px rgba(56,139,253,0.65))", imageRendering: "crisp-edges" }}
             />
-            {!search && <span style={{ color: "rgba(110,118,129,0.6)" }} className="pointer-events-none">Search...</span>}
-            <kbd
-              className="text-[10px] px-1.5 py-0.5 rounded shrink-0"
+          </button>
+
+          {/* Divider — desktop only */}
+          <div className="hidden md:block w-px h-5 shrink-0" style={{ background: "rgba(255,255,255,0.08)" }} />
+
+          {/* Nav links — desktop */}
+          <nav className="hidden md:flex items-center gap-0.5 flex-1">
+            {NAV_LINKS.map((link) => {
+              const isActive = activeView === link.view;
+              const Icon = link.icon;
+              return (
+                <button
+                  key={link.view}
+                  onClick={() => handleNav(link.view)}
+                  className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium transition-all duration-150"
+                  style={{
+                    color: isActive ? "#e6edf3" : "rgba(230,237,243,0.55)",
+                    background: isActive ? "rgba(255,255,255,0.07)" : "transparent",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) {
+                      (e.currentTarget as HTMLElement).style.color = "#e6edf3";
+                      (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.05)";
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) {
+                      (e.currentTarget as HTMLElement).style.color = "rgba(230,237,243,0.55)";
+                      (e.currentTarget as HTMLElement).style.background = "transparent";
+                    }
+                  }}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  {link.label}
+                  {isActive && (
+                    <motion.div
+                      layoutId="app-nav-indicator"
+                      className="absolute inset-x-2 -bottom-[9px] h-px"
+                      style={{ background: "linear-gradient(90deg, transparent, #388bfd, transparent)" }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right side — desktop */}
+          <div className="hidden md:flex items-center gap-2 shrink-0 ml-auto">
+            {/* Search */}
+            <div
+              className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] transition-all"
               style={{
-                background: "rgba(48,54,61,0.7)",
-                color: "rgba(110,118,129,0.7)",
-                border: "1px solid rgba(48,54,61,0.9)",
+                background: "rgba(255,255,255,0.04)",
+                border: "1px solid rgba(255,255,255,0.07)",
+                color: "rgba(110,118,129,0.75)",
+                minWidth: 180,
               }}
             >
-              /
-            </kbd>
+              <Search className="w-3.5 h-3.5 shrink-0" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search..."
+                className="flex-1 bg-transparent text-[13px] outline-none"
+                style={{ color: "rgba(230,237,243,0.7)" }}
+              />
+              <kbd
+                className="text-[10px] px-1.5 py-0.5 rounded shrink-0"
+                style={{
+                  background: "rgba(48,54,61,0.7)",
+                  color: "rgba(110,118,129,0.7)",
+                  border: "1px solid rgba(48,54,61,0.9)",
+                }}
+              >
+                /
+              </kbd>
+            </div>
+
+            {/* NIT Coins */}
+            <button
+              onClick={() => handleNav("earnings")}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all hover:opacity-90"
+              style={{
+                background: "rgba(245,158,11,0.08)",
+                border: "1px solid rgba(245,158,11,0.15)",
+              }}
+            >
+              <div
+                className="w-4 h-4 rounded-md flex items-center justify-center text-[9px] font-black text-white"
+                style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}
+              >
+                N
+              </div>
+              <span className="text-xs font-bold" style={{ color: "#f59e0b" }}>2,847</span>
+            </button>
+
+            {/* Notifications */}
+            <button
+              className="w-8 h-8 flex items-center justify-center rounded-lg transition-all hover:bg-white/5 relative"
+              style={{ color: "rgba(230,237,243,0.5)" }}
+            >
+              <Bell className="w-4 h-4" />
+              <span
+                className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
+                style={{ background: "#388bfd", boxShadow: "0 0 6px rgba(56,139,253,0.8)" }}
+              />
+            </button>
+
+            {/* Avatar */}
+            <button
+              onClick={() => onSignIn("signin")}
+              className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-black text-white transition-all hover:opacity-90 hover:scale-105"
+              style={{
+                background: "linear-gradient(135deg,#7c3aed,#4c1d95)",
+                boxShadow: "0 0 10px rgba(124,58,237,0.4)",
+              }}
+            >
+              D
+            </button>
           </div>
 
-          {/* NIT Coins */}
-          <button
-            onClick={() => onNavigate("earnings")}
-            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all hover:opacity-90"
-            style={{
-              background: "rgba(245,158,11,0.08)",
-              border: "1px solid rgba(245,158,11,0.15)",
-            }}
-          >
-            <div
-              className="w-4 h-4 rounded-md flex items-center justify-center text-[9px] font-black text-white"
-              style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}
+          {/* Mobile right — coins + hamburger */}
+          <div className="flex md:hidden items-center gap-2 ml-auto shrink-0">
+            <button
+              onClick={() => handleNav("earnings")}
+              className="flex items-center gap-1 px-2 py-1 rounded-lg"
+              style={{ background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.15)" }}
             >
-              N
-            </div>
-            <span className="text-xs font-bold" style={{ color: "#f59e0b" }}>2,847</span>
-          </button>
+              <div className="w-3.5 h-3.5 rounded flex items-center justify-center text-[8px] font-black text-white" style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}>N</div>
+              <span className="text-[11px] font-bold" style={{ color: "#f59e0b" }}>2,847</span>
+            </button>
 
-          {/* Notifications */}
-          <button
-            className="w-8 h-8 flex items-center justify-center rounded-lg transition-all hover:bg-white/5 relative"
-            style={{ color: "rgba(230,237,243,0.5)" }}
-          >
-            <Bell className="w-4 h-4" />
-            <span
-              className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
-              style={{ background: "#388bfd", boxShadow: "0 0 6px rgba(56,139,253,0.8)" }}
-            />
-          </button>
-
-          {/* Avatar */}
-          <button
-            onClick={() => onSignIn("signin")}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-black text-white transition-all hover:opacity-90 hover:scale-105"
-            style={{
-              background: "linear-gradient(135deg,#7c3aed,#4c1d95)",
-              boxShadow: "0 0 10px rgba(124,58,237,0.4)",
-            }}
-          >
-            D
-          </button>
+            <button
+              onClick={() => setMobileOpen((o) => !o)}
+              className="w-9 h-9 flex items-center justify-center rounded-lg transition-all"
+              style={{ color: "rgba(230,237,243,0.8)", background: mobileOpen ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
+            >
+              {mobileOpen ? <X className="w-4.5 h-4.5" /> : <Menu className="w-4.5 h-4.5" />}
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 z-40 md:hidden"
+              style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
+              onClick={() => setMobileOpen(false)}
+            />
+
+            {/* Slide-down panel */}
+            <motion.div
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+              className="fixed top-14 left-0 right-0 z-40 md:hidden"
+              style={{
+                background: "rgba(10,12,18,0.98)",
+                backdropFilter: "blur(36px) saturate(180%)",
+                borderBottom: "1px solid rgba(56,139,253,0.1)",
+                boxShadow: "0 16px 48px rgba(0,0,0,0.7)",
+              }}
+            >
+              <div className="px-4 py-3">
+                {/* Search */}
+                <div
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg mb-3"
+                  style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.07)" }}
+                >
+                  <Search className="w-4 h-4 shrink-0" style={{ color: "rgba(110,118,129,0.7)" }} />
+                  <input
+                    type="text"
+                    placeholder="Search agents, tasks..."
+                    className="flex-1 bg-transparent text-[14px] outline-none"
+                    style={{ color: "rgba(230,237,243,0.8)" }}
+                  />
+                </div>
+
+                {/* Nav links */}
+                <div className="space-y-0.5">
+                  {NAV_LINKS.map((link) => {
+                    const isActive = activeView === link.view;
+                    const Icon = link.icon;
+                    return (
+                      <button
+                        key={link.view}
+                        onClick={() => handleNav(link.view)}
+                        className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-[14px] font-medium transition-all duration-150"
+                        style={{
+                          color: isActive ? "#e6edf3" : "rgba(230,237,243,0.6)",
+                          background: isActive ? "rgba(56,139,253,0.1)" : "transparent",
+                          borderLeft: isActive ? "2px solid #388bfd" : "2px solid transparent",
+                        }}
+                      >
+                        <Icon className="w-4.5 h-4.5 shrink-0" style={{ color: isActive ? "#388bfd" : "rgba(110,118,129,0.7)" }} />
+                        {link.label}
+                        {isActive && (
+                          <span
+                            className="ml-auto text-[11px] px-2 py-0.5 rounded-full font-semibold"
+                            style={{ background: "rgba(56,139,253,0.15)", color: "#79c0ff" }}
+                          >
+                            Active
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Bottom actions */}
+                <div className="mt-3 pt-3 flex gap-2" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                  <button
+                    onClick={() => { onSignIn("signin"); setMobileOpen(false); }}
+                    className="flex-1 py-2.5 rounded-lg text-[14px] font-medium text-center transition-all"
+                    style={{ color: "rgba(230,237,243,0.75)", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
+                  >
+                    Sign in
+                  </button>
+                  <button
+                    onClick={() => { onSignIn("signup"); setMobileOpen(false); }}
+                    className="flex-1 py-2.5 rounded-lg text-[14px] font-semibold text-center text-white transition-all"
+                    style={{ background: "linear-gradient(135deg,#388bfd,#7c3aed)", boxShadow: "0 0 24px rgba(56,139,253,0.3)" }}
+                  >
+                    Sign up free
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
