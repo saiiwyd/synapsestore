@@ -137,7 +137,7 @@ function TopNav({ onNavigate, onSignIn }: { onNavigate: (v: View) => void; onSig
         {/* Logo */}
         <div className="flex items-center gap-2.5 shrink-0 cursor-pointer select-none">
           <img
-            src="/synapstore-logo-nobg.png"
+            src={`${import.meta.env.BASE_URL}synapstore-logo-nobg.png`}
             alt="Synapstore"
             className="object-contain"
             style={{ height: 46, filter: "invert(1) brightness(1.25) drop-shadow(0 0 12px rgba(56,139,253,0.7))", imageRendering: "crisp-edges" }}
@@ -690,14 +690,13 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
           <p className="text-[16px] max-w-xl mx-auto" style={{ color: "#8b949e", lineHeight: 1.75 }}>No complicated setup. No learning curve. Describe what you need, and the agent handles the rest.</p>
         </motion.div>
 
-        {/* Floating window — peeks up from bottom with 3D perspective unroll */}
-        <div style={{ perspective: "1400px" }}>
+        {/* Floating window — peeks up from bottom */}
         <motion.div
-          initial={{ opacity: 0, y: 100, rotateX: 16 }}
-          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+          initial={{ opacity: 0, y: 80 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 1.0, ease: [0.23, 1, 0.32, 1], delay: 0.15 }}
-          style={{ transformOrigin: "50% 100%", marginBottom: "-5rem" }}
+          transition={{ duration: 0.85, ease: [0.23, 1, 0.32, 1], delay: 0.15 }}
+          style={{ marginBottom: "-5rem" }}
           className="relative z-20 px-6">
           <div className="max-w-[940px] mx-auto">
             {/* Glass bezel — top only, no bottom border */}
@@ -761,7 +760,6 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
             </div>
           </div>
         </motion.div>
-        </div>{/* /perspective */}
       </section>
 
       {/* ═══════════ FEATURES — GitHub peek-up style ═══════════ */}
@@ -786,14 +784,13 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
           </p>
         </motion.div>
 
-        {/* Floating window — peeks up from bottom with 3D perspective unroll */}
-        <div style={{ perspective: "1400px" }}>
+        {/* Floating window — peeks up from bottom */}
         <motion.div
-          initial={{ opacity: 0, y: 100, rotateX: 16 }}
-          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 1.0, ease: [0.23, 1, 0.32, 1], delay: 0.15 }}
-          style={{ transformOrigin: "50% 100%", marginBottom: "-5rem" }}
+          initial={{ opacity: 0, y: 80 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.85, ease: [0.23, 1, 0.32, 1], delay: 0.2 }}
+          style={{ marginBottom: "-5rem" }}
           className="relative z-20 px-6">
           <div className="max-w-[940px] mx-auto">
             <div className="rounded-t-[22px] p-[2px] pb-0" style={{
@@ -844,7 +841,6 @@ export function Home({ onNavigate, onSignIn }: HomeProps) {
             </div>
           </div>
         </motion.div>
-        </div>{/* /perspective */}
       </section>
 
       {/* ═══════════ CTA ═══════════ */}

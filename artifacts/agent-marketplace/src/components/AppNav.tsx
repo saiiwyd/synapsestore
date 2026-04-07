@@ -43,7 +43,7 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
           className="flex items-center gap-2 shrink-0 group"
         >
           <img
-            src="/synapstore-logo-nobg.png"
+            src={`${import.meta.env.BASE_URL}synapstore-logo-nobg.png`}
             alt="Synapstore"
             className="object-contain transition-all group-hover:scale-105"
             style={{ height: 44, filter: "invert(1) brightness(1.25) drop-shadow(0 0 10px rgba(56,139,253,0.65))", imageRendering: "crisp-edges" }}
