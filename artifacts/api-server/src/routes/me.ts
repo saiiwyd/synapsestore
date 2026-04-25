@@ -226,9 +226,10 @@ router.post("/me/referral/apply", async (req, res) => {
   try {
     await db.transaction(async (tx) => {
       // Atomic: only updates when referred_by IS NULL — prevents race-condition double-credit
+      // Sets referralBonusPaid=true alongside referredBy to mark the bonus as issued
       const claimed = await tx
         .update(usersTable)
-        .set({ referredBy: inviter.id })
+        .set({ referredBy: inviter.id, referralBonusPaid: true })
         .where(and(eq(usersTable.id, userId), isNull(usersTable.referredBy)))
         .returning({ id: usersTable.id });
 
