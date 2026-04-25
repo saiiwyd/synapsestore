@@ -24,6 +24,7 @@ import {
   useApplyReferral,
   getGetWalletQueryKey,
   getGetReferralQueryKey,
+  ApiError,
 } from "@workspace/api-client-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -182,10 +183,19 @@ function ReferralAutoApply() {
           void qc.invalidateQueries({ queryKey: getGetWalletQueryKey() });
           void qc.invalidateQueries({ queryKey: getGetReferralQueryKey() });
         },
-        onError: () => {
-          // Permanent errors (invalid_code, already_used) — clear to avoid re-attempts
-          // Transient errors keep the code so next session can retry
-          appliedRef.current = false;
+        onError: (err) => {
+          const permanentCodes = ["invalid_code", "already_used", "self_referral"];
+          const isPermanent =
+            err instanceof ApiError &&
+            permanentCodes.includes(
+              (err.data as { code?: string } | null)?.code ?? "",
+            );
+          if (isPermanent) {
+            localStorage.removeItem("pendingReferralCode");
+          } else {
+            // Transient failure — keep code in localStorage for next session retry
+            appliedRef.current = false;
+          }
         },
       },
     );

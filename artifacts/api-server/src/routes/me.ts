@@ -167,8 +167,14 @@ router.get("/me/referral", async (req, res) => {
           code = fresh?.referralCode ?? null;
           break;
         }
-      } catch {
-        // unique collision — retry with new candidate
+      } catch (err: unknown) {
+        // Only retry on unique constraint violations (Postgres code 23505)
+        const isUniqueViolation =
+          err &&
+          typeof err === "object" &&
+          "code" in err &&
+          (err as { code: string }).code === "23505";
+        if (!isUniqueViolation) throw err;
       }
     }
   }
