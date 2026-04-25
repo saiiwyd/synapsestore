@@ -5,7 +5,7 @@ import {
   Coins, Tag, Menu, X,
 } from "lucide-react";
 import { useAuth, UserButton } from "@clerk/react";
-import { useGetMe } from "@workspace/api-client-react";
+import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
 
 export type View = "home" | "marketplace" | "my-agents" | "builder" | "earnings" | "pricing";
 
@@ -25,7 +25,7 @@ const NAV_LINKS: { label: string; view: View; icon: React.ElementType }[] = [
 
 function NitBalance({ onClick, mobile }: { onClick: () => void; mobile?: boolean }) {
   const { isSignedIn } = useAuth();
-  const { data: me } = useGetMe({ query: { enabled: !!isSignedIn } });
+  const { data: me } = useGetMe({ query: { queryKey: getGetMeQueryKey(), enabled: !!isSignedIn } });
   const balance = me?.balance;
 
   const display = isSignedIn

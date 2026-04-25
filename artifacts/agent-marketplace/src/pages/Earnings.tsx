@@ -12,6 +12,7 @@ import {
 import { useAuth } from "@clerk/react";
 import {
   useGetWallet,
+  getGetWalletQueryKey,
   type Transaction,
 } from "@workspace/api-client-react";
 
@@ -39,7 +40,7 @@ function shortHash(id: string): string {
 export function Earnings({ onSignIn }: EarningsProps) {
   const { isSignedIn, isLoaded } = useAuth();
   const { data: wallet, isLoading } = useGetWallet({
-    query: { enabled: !!isSignedIn },
+    query: { queryKey: getGetWalletQueryKey(), enabled: !!isSignedIn },
   });
 
   const balance = wallet?.balance ?? 0;

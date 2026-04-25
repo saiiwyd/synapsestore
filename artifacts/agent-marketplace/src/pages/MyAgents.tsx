@@ -12,7 +12,7 @@ import {
   LogIn,
 } from "lucide-react";
 import { useAuth } from "@clerk/react";
-import { useListMyHires, type HireWithAgent } from "@workspace/api-client-react";
+import { useListMyHires, getListMyHiresQueryKey, type HireWithAgent } from "@workspace/api-client-react";
 
 interface MyAgentsProps {
   onSignIn?: (mode?: "signin" | "signup") => void;
@@ -42,7 +42,7 @@ function relativeTime(iso: string | null | undefined): string {
 export function MyAgents({ onSignIn }: MyAgentsProps) {
   const { isSignedIn, isLoaded } = useAuth();
   const { data: hires, isLoading } = useListMyHires({
-    query: { enabled: !!isSignedIn },
+    query: { queryKey: getListMyHiresQueryKey(), enabled: !!isSignedIn },
   });
 
   const completedCount = hires?.filter((h) => h.status === "completed").length ?? 0;

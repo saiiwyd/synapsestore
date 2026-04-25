@@ -12,13 +12,9 @@ import {
 import { useListAgents } from "@workspace/api-client-react";
 import { AgentCard } from "../components/AgentCard";
 
-interface MarketplaceProps {
-  onSignIn?: (mode?: "signin" | "signup") => void;
-}
-
 const CATEGORIES = ["All", "Finance", "Education", "Dev Tools", "Legal", "Travel", "Marketing", "Analytics", "Sales"];
 
-export function Marketplace({ onSignIn }: MarketplaceProps) {
+export function Marketplace() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const { data: agents, isLoading, error } = useListAgents();
@@ -159,7 +155,7 @@ export function Marketplace({ onSignIn }: MarketplaceProps) {
               className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"
             >
               {featured.map((agent, i) => (
-                <AgentCard key={agent.id} agent={agent} index={i} onSignIn={onSignIn} />
+                <AgentCard key={agent.id} agent={agent} index={i} />
               ))}
             </motion.div>
           </section>
@@ -179,7 +175,6 @@ export function Marketplace({ onSignIn }: MarketplaceProps) {
                   key={agent.id}
                   agent={agent}
                   index={featured.length + i}
-                  onSignIn={onSignIn}
                 />
               ))}
             </div>

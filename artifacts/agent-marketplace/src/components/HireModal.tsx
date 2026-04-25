@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Loader2, CheckCircle2, Mail, Zap, FileText, AlertTriangle } from "lucide-react";
 import { useUser } from "@clerk/react";
 import {
+  ApiError,
   useCreateHire,
   useGetMe,
   useGetWallet,
@@ -13,6 +14,19 @@ import {
   type Agent,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+
+interface ApiErrorPayload {
+  error?: string;
+  code?: string;
+}
+
+function isApiErrorPayload(value: unknown): value is ApiErrorPayload {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    ("error" in value || "code" in value)
+  );
+}
 
 interface HireModalProps {
   agent: Agent;
@@ -77,12 +91,20 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
       ]);
 
       setStep("success");
-    } catch (err: any) {
-      const code = err?.data?.code;
-      const msg =
-        code === "insufficient_balance"
-          ? `Not enough NIT-Coins. You need ${agent.price}, balance is ${me?.balance ?? 0}.`
-          : err?.data?.error || err?.message || "Something went wrong. Please try again.";
+    } catch (err: unknown) {
+      let msg = "Something went wrong. Please try again.";
+      if (err instanceof ApiError) {
+        const payload = isApiErrorPayload(err.data) ? err.data : null;
+        if (payload?.code === "insufficient_balance") {
+          msg = `Not enough NIT-Coins. You need ${agent.price}, balance is ${me?.balance ?? 0}.`;
+        } else if (payload?.error) {
+          msg = payload.error;
+        } else if (err.message) {
+          msg = err.message;
+        }
+      } else if (err instanceof Error && err.message) {
+        msg = err.message;
+      }
       setErrorMessage(msg);
       setStep("error");
     }
@@ -103,8 +125,8 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
   };
 
   // Pre-warm wallet/hires on success page so the user sees fresh data when they click "Done"
-  useGetWallet({ query: { enabled: step === "success" } });
-  useListMyHires({ query: { enabled: step === "success" } });
+  useGetWallet({ query: { queryKey: getGetWalletQueryKey(), enabled: step === "success" } });
+  useListMyHires({ query: { queryKey: getListMyHiresQueryKey(), enabled: step === "success" } });
 
   return (
     <AnimatePresence>

@@ -1,0 +1,123 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { useClerk } from "@clerk/react";
+
+type Mode = "signin" | "signup";
+
+interface SignInRequest {
+  mode: Mode;
+  reason?: string;
+  /** Runs after the user is signed in (via modal or via dedicated page) */
+  onSuccess?: () => void;
+}
+
+interface AuthGateState {
+  signInRequest: SignInRequest | null;
+  hireAgentId: string | null;
+  /** Open the sign-in modal. If user is already signed-in, runs onSuccess immediately. */
+  requestSignIn: (req: SignInRequest) => void;
+  closeSignIn: () => void;
+  /** Open the hire-agent modal for the given agentId */
+  openHire: (agentId: string) => void;
+  closeHire: () => void;
+  /** Convenience: if signed in run action, else open modal that runs action after sign-in */
+  withAuth: (mode: Mode, action: () => void, reason?: string) => void;
+}
+
+const AuthGateContext = createContext<AuthGateState | null>(null);
+
+export function useAuthGate(): AuthGateState {
+  const ctx = useContext(AuthGateContext);
+  if (!ctx) throw new Error("useAuthGate must be used inside <AuthGateProvider>");
+  return ctx;
+}
+
+export function AuthGateProvider({ children }: { children: ReactNode }) {
+  const { addListener, user } = useClerk();
+  const [signInRequest, setSignInRequest] = useState<SignInRequest | null>(null);
+  const [hireAgentId, setHireAgentId] = useState<string | null>(null);
+
+  // Pending action that should fire on next sign-in transition
+  const pendingActionRef = useRef<(() => void) | null>(null);
+  const prevUserIdRef = useRef<string | null | undefined>(user?.id ?? null);
+
+  useEffect(() => {
+    const unsubscribe = addListener(({ user: u }) => {
+      const id = u?.id ?? null;
+      const prev = prevUserIdRef.current;
+      // Transition: signed-out → signed-in
+      if (!prev && id && pendingActionRef.current) {
+        const action = pendingActionRef.current;
+        pendingActionRef.current = null;
+        // Defer slightly so any open modal can close cleanly first
+        setTimeout(() => {
+          setSignInRequest(null);
+          action();
+        }, 50);
+      }
+      prevUserIdRef.current = id;
+    });
+    return unsubscribe;
+  }, [addListener]);
+
+  const requestSignIn = useCallback(
+    (req: SignInRequest) => {
+      // If user is already signed in, run the action immediately and skip the modal
+      if (user) {
+        req.onSuccess?.();
+        return;
+      }
+      pendingActionRef.current = req.onSuccess ?? null;
+      setSignInRequest(req);
+    },
+    [user],
+  );
+
+  const closeSignIn = useCallback(() => {
+    pendingActionRef.current = null;
+    setSignInRequest(null);
+  }, []);
+
+  const openHire = useCallback((agentId: string) => {
+    setHireAgentId(agentId);
+  }, []);
+
+  const closeHire = useCallback(() => {
+    setHireAgentId(null);
+  }, []);
+
+  const withAuth = useCallback(
+    (mode: Mode, action: () => void, reason?: string) => {
+      if (user) {
+        action();
+        return;
+      }
+      pendingActionRef.current = action;
+      setSignInRequest({ mode, reason, onSuccess: action });
+    },
+    [user],
+  );
+
+  const value = useMemo<AuthGateState>(
+    () => ({
+      signInRequest,
+      hireAgentId,
+      requestSignIn,
+      closeSignIn,
+      openHire,
+      closeHire,
+      withAuth,
+    }),
+    [signInRequest, hireAgentId, requestSignIn, closeSignIn, openHire, closeHire, withAuth],
+  );
+
+  return <AuthGateContext.Provider value={value}>{children}</AuthGateContext.Provider>;
+}

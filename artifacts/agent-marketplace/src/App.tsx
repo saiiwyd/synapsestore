@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import {
   ClerkProvider,
   SignIn,
@@ -18,10 +18,13 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import { useGetMe } from "@workspace/api-client-react";
+import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppNav } from "@/components/AppNav";
+import { SignInPromptModal } from "@/components/SignInPromptModal";
+import { HireDialogHost } from "@/components/HireDialogHost";
+import { AuthGateProvider, useAuthGate } from "@/state/AuthGate";
 import { Home } from "@/pages/Home";
 import { Marketplace } from "@/pages/Marketplace";
 import { MyAgents } from "@/pages/MyAgents";
@@ -140,10 +143,9 @@ function SignUpPage() {
   );
 }
 
-/** Auto-call /api/me on sign-in to ensure the DB row + welcome bonus */
 function EnsureUserBootstrap() {
   const { isSignedIn } = useAuth();
-  useGetMe({ query: { enabled: !!isSignedIn } });
+  useGetMe({ query: { queryKey: getGetMeQueryKey(), enabled: !!isSignedIn } });
   return null;
 }
 
@@ -182,13 +184,29 @@ function AppShell() {
   const [location, setLocation] = useLocation();
   const view = viewFromPath(location);
   const isHome = view === "home";
+  const { withAuth, requestSignIn } = useAuthGate();
 
   const navigate = (v: View) => {
     setLocation(v === "home" ? "/" : `/${v}`);
   };
 
   const goAuth = (mode: "signin" | "signup" = "signin") => {
-    setLocation(mode === "signup" ? "/sign-up" : "/sign-in");
+    requestSignIn({ mode });
+  };
+
+  // Click-time auth gate for protected views
+  const navigateProtected = (v: View) => {
+    if (v === "my-agents" || v === "earnings") {
+      withAuth(
+        "signin",
+        () => navigate(v),
+        v === "my-agents"
+          ? "Sign in to see the agents you've hired"
+          : "Sign in to view your NIT-Coin wallet",
+      );
+    } else {
+      navigate(v);
+    }
   };
 
   return (
@@ -197,20 +215,26 @@ function AppShell() {
       style={{ background: "#0a0c12" }}
     >
       {!isHome && (
-        <AppNav activeView={view} onNavigate={navigate} onSignIn={goAuth} />
+        <AppNav
+          activeView={view}
+          onNavigate={navigateProtected}
+          onSignIn={goAuth}
+        />
       )}
 
       <main
         className="flex-1 flex flex-col overflow-hidden"
         style={!isHome ? { paddingTop: "56px" } : {}}
       >
-        {view === "home" && <Home onNavigate={navigate} onSignIn={goAuth} />}
-        {view === "marketplace" && <Marketplace onSignIn={goAuth} />}
+        {view === "home" && (
+          <Home onNavigate={navigateProtected} onSignIn={goAuth} />
+        )}
+        {view === "marketplace" && <Marketplace />}
         {view === "my-agents" && <MyAgents onSignIn={goAuth} />}
         {view === "builder" && <Builder />}
         {view === "earnings" && <Earnings onSignIn={goAuth} />}
         {view === "pricing" && (
-          <Pricing onNavigate={navigate} onSignIn={goAuth} />
+          <Pricing onNavigate={navigateProtected} onSignIn={goAuth} />
         )}
       </main>
     </div>
@@ -247,14 +271,18 @@ function ClerkProviderWithRoutes() {
       <QueryClientProvider client={queryClient}>
         <ClerkQueryClientCacheInvalidator />
         <EnsureUserBootstrap />
-        <TooltipProvider>
-          <Switch>
-            <Route path="/sign-in/*?" component={SignInPage} />
-            <Route path="/sign-up/*?" component={SignUpPage} />
-            <Route component={AppShell} />
-          </Switch>
-          <Toaster />
-        </TooltipProvider>
+        <AuthGateProvider>
+          <TooltipProvider>
+            <Switch>
+              <Route path="/sign-in/*?" component={SignInPage} />
+              <Route path="/sign-up/*?" component={SignUpPage} />
+              <Route component={AppShell} />
+            </Switch>
+            <SignInPromptModal />
+            <HireDialogHost />
+            <Toaster />
+          </TooltipProvider>
+        </AuthGateProvider>
       </QueryClientProvider>
     </ClerkProvider>
   );
