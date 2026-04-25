@@ -19,6 +19,7 @@ import type {
 import type {
   Agent,
   ApplyReferralRequest,
+  CreateAgentRequest,
   CreateHireRequest,
   CurrentUser,
   Error,
@@ -207,6 +208,92 @@ export function useListAgents<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Publish a creator agent to the marketplace
+ */
+export const getCreateAgentUrl = () => {
+  return `/api/agents`;
+};
+
+export const createAgent = async (
+  createAgentRequest: CreateAgentRequest,
+  options?: RequestInit,
+): Promise<Agent> => {
+  return customFetch<Agent>(getCreateAgentUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createAgentRequest),
+  });
+};
+
+export const getCreateAgentMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAgent>>,
+    TError,
+    { data: BodyType<CreateAgentRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAgent>>,
+  TError,
+  { data: BodyType<CreateAgentRequest> },
+  TContext
+> => {
+  const mutationKey = ["createAgent"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAgent>>,
+    { data: BodyType<CreateAgentRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAgent(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAgentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAgent>>
+>;
+export type CreateAgentMutationBody = BodyType<CreateAgentRequest>;
+export type CreateAgentMutationError = ErrorType<Error>;
+
+/**
+ * @summary Publish a creator agent to the marketplace
+ */
+export const useCreateAgent = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAgent>>,
+    TError,
+    { data: BodyType<CreateAgentRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createAgent>>,
+  TError,
+  { data: BodyType<CreateAgentRequest> },
+  TContext
+> => {
+  return useMutation(getCreateAgentMutationOptions(options));
+};
 
 /**
  * @summary Get a single agent by id
@@ -490,6 +577,79 @@ export function useListMyHires<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getListMyHiresQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List agents created by the current user
+ */
+export const getListMyAgentsUrl = () => {
+  return `/api/me/agents`;
+};
+
+export const listMyAgents = async (options?: RequestInit): Promise<Agent[]> => {
+  return customFetch<Agent[]>(getListMyAgentsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListMyAgentsQueryKey = () => {
+  return [`/api/me/agents`] as const;
+};
+
+export const getListMyAgentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMyAgents>>,
+  TError = ErrorType<Error>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listMyAgents>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListMyAgentsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyAgents>>> = ({
+    signal,
+  }) => listMyAgents({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMyAgents>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListMyAgentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMyAgents>>
+>;
+export type ListMyAgentsQueryError = ErrorType<Error>;
+
+/**
+ * @summary List agents created by the current user
+ */
+
+export function useListMyAgents<
+  TData = Awaited<ReturnType<typeof listMyAgents>>,
+  TError = ErrorType<Error>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listMyAgents>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListMyAgentsQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

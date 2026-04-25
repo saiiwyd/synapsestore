@@ -8,6 +8,7 @@
 
 export * from "./agent";
 export * from "./applyReferralRequest";
+export * from "./createAgentRequest";
 export * from "./createHireRequest";
 export * from "./createHireRequestDeadline";
 export * from "./currentUser";

@@ -64,6 +64,36 @@ router.get("/me/wallet", async (req, res) => {
   res.json(await buildWalletResponse(userId));
 });
 
+router.get("/me/agents", async (req, res) => {
+  const { userId } = req as AuthedRequest;
+  await ensureUser(userId);
+
+  const rows = await db
+    .select()
+    .from(agentsTable)
+    .where(eq(agentsTable.createdByUserId, userId))
+    .orderBy(desc(agentsTable.createdAt));
+
+  res.json(
+    rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      description: row.description,
+      category: row.category,
+      rating: Number(row.rating),
+      reviews: row.reviews,
+      userCount: row.userCount,
+      price: row.price,
+      icon: row.icon,
+      color: row.color,
+      glow: row.glow,
+      tags: row.tags,
+      featured: row.featured,
+      createdByUserId: row.createdByUserId,
+    })),
+  );
+});
+
 router.get("/me/hires", async (req, res) => {
   const { userId } = req as AuthedRequest;
   await ensureUser(userId);

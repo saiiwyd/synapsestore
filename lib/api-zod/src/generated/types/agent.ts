@@ -20,4 +20,5 @@ export interface Agent {
   glow: string;
   tags: string[];
   featured: boolean;
+  createdByUserId?: string | null;
 }

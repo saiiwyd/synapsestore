@@ -19,10 +19,10 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 ## AI Agent Marketplace
 
 Main artifact at `/` — a futuristic hackathon demo app with:
-- **Marketplace view**: Grid of AI agent cards (Refund Finder, Syllabus AI, etc.) with Hire modals
-- **Builder**: React Flow drag-and-drop visual workflow builder with Trigger/AI Logic/Action nodes
+- **Marketplace view**: Grid of AI agent cards (Refund Finder, Syllabus AI, etc.) with Hire modals — mixes seeded and creator-published agents
+- **Builder**: React Flow drag-and-drop visual workflow builder with Trigger/AI Logic/Action nodes, plus a "Publish" modal for shipping creator agents to the marketplace
 - **My Agents**: Active and completed agent task tracker with status indicators
-- **Earnings**: NIT-Coin wallet and transaction history
+- **Earnings**: NIT-Coin wallet, transaction history, and "Agents Built" stat (creators earn 80% of every hire on their published agents)
 - **Tech**: React + Vite, Tailwind, Framer Motion, @xyflow/react, Shadcn UI, Lucide icons
 - **Theme**: GitHub Dark + Glassmorphism aesthetic
 

@@ -41,7 +41,7 @@ router.post("/hires", requireAuth, async (req, res) => {
     .from(agentsTable)
     .where(eq(agentsTable.id, body.agentId))
     .limit(1);
-  if (!agent) {
+  if (!agent || !agent.isPublished) {
     res.status(404).json({ error: "Agent not found", code: "agent_not_found" });
     return;
   }

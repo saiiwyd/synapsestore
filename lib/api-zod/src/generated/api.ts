@@ -36,8 +36,43 @@ export const ListAgentsResponseItem = zod.object({
   glow: zod.string(),
   tags: zod.array(zod.string()),
   featured: zod.boolean(),
+  createdByUserId: zod.string().nullish(),
 });
 export const ListAgentsResponse = zod.array(ListAgentsResponseItem);
+
+/**
+ * @summary Publish a creator agent to the marketplace
+ */
+export const createAgentBodyNameMin = 3;
+export const createAgentBodyNameMax = 60;
+
+export const createAgentBodyDescriptionMin = 20;
+export const createAgentBodyDescriptionMax = 280;
+
+export const createAgentBodyIconMax = 8;
+
+export const createAgentBodyTagsMax = 5;
+
+export const createAgentBodyPriceMax = 1000;
+
+export const createAgentBodyPromptMin = 20;
+export const createAgentBodyPromptMax = 4000;
+
+export const CreateAgentBody = zod.object({
+  name: zod.string().min(createAgentBodyNameMin).max(createAgentBodyNameMax),
+  description: zod
+    .string()
+    .min(createAgentBodyDescriptionMin)
+    .max(createAgentBodyDescriptionMax),
+  category: zod.string().min(1),
+  icon: zod.string().max(createAgentBodyIconMax).optional(),
+  tags: zod.array(zod.string()).max(createAgentBodyTagsMax).optional(),
+  price: zod.number().min(1).max(createAgentBodyPriceMax),
+  prompt: zod
+    .string()
+    .min(createAgentBodyPromptMin)
+    .max(createAgentBodyPromptMax),
+});
 
 /**
  * @summary Get a single agent by id
@@ -60,6 +95,7 @@ export const GetAgentResponse = zod.object({
   glow: zod.string(),
   tags: zod.array(zod.string()),
   featured: zod.boolean(),
+  createdByUserId: zod.string().nullish(),
 });
 
 /**
@@ -109,6 +145,27 @@ export const ListMyHiresResponseItem = zod.object({
   completedAt: zod.coerce.date().nullish(),
 });
 export const ListMyHiresResponse = zod.array(ListMyHiresResponseItem);
+
+/**
+ * @summary List agents created by the current user
+ */
+export const ListMyAgentsResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  description: zod.string(),
+  category: zod.string(),
+  rating: zod.number(),
+  reviews: zod.number(),
+  userCount: zod.string(),
+  price: zod.number(),
+  icon: zod.string(),
+  color: zod.string(),
+  glow: zod.string(),
+  tags: zod.array(zod.string()),
+  featured: zod.boolean(),
+  createdByUserId: zod.string().nullish(),
+});
+export const ListMyAgentsResponse = zod.array(ListMyAgentsResponseItem);
 
 /**
  * @summary Simulate a NIT-Coin top-up purchase (no real payment)

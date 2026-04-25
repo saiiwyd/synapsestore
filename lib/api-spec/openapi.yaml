@@ -12,6 +12,7 @@ tags:
   - name: agents
   - name: me
   - name: hires
+  - name: builder
 paths:
   /healthz:
     get:
@@ -50,6 +51,35 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Agent"
+    post:
+      operationId: createAgent
+      tags: [builder]
+      summary: Publish a creator agent to the marketplace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAgentRequest"
+      responses:
+        "201":
+          description: Agent published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /agents/{id}:
     get:
       operationId: getAgent
@@ -124,6 +154,26 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/HireWithAgent"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /me/agents:
+    get:
+      operationId: listMyAgents
+      tags: [builder]
+      summary: List agents created by the current user
+      responses:
+        "200":
+          description: List of creator agents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Agent"
         "401":
           description: Not authenticated
           content:
@@ -298,6 +348,37 @@ components:
           type: array
           items: { type: string }
         featured: { type: boolean }
+        createdByUserId: { type: string, nullable: true }
+    CreateAgentRequest:
+      type: object
+      required: [name, description, category, price, prompt]
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 60
+        description:
+          type: string
+          minLength: 20
+          maxLength: 280
+        category:
+          type: string
+          minLength: 1
+        icon:
+          type: string
+          maxLength: 8
+        tags:
+          type: array
+          items: { type: string }
+          maxItems: 5
+        price:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        prompt:
+          type: string
+          minLength: 20
+          maxLength: 4000
     CurrentUser:
       type: object
       required: [id, balance]

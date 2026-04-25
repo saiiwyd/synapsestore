@@ -25,6 +25,8 @@ import {
   useGetReferral,
   getGetReferralQueryKey,
   useApplyReferral,
+  useListMyAgents,
+  getListMyAgentsQueryKey,
   ApiError,
   type Transaction,
   type TopUpRequestPackageId,
@@ -408,6 +410,10 @@ export function Earnings({ onSignIn }: EarningsProps) {
   const { data: wallet, isLoading } = useGetWallet({
     query: { queryKey: getGetWalletQueryKey(), enabled: !!isSignedIn },
   });
+  const { data: myAgents } = useListMyAgents({
+    query: { queryKey: getListMyAgentsQueryKey(), enabled: !!isSignedIn },
+  });
+  const agentsBuilt = myAgents?.length ?? 0;
 
   const balance = wallet?.balance ?? 0;
   const transactions: Transaction[] = wallet?.transactions ?? [];
@@ -589,7 +595,7 @@ export function Earnings({ onSignIn }: EarningsProps) {
               {[
                 { label: "Total Earned", value: `${totalEarned.toLocaleString()} NIT`, icon: ArrowUpRight, color: "#34d399", change: `${transactions.filter((t) => t.type === "credit").length} credits` },
                 { label: "Total Spent", value: `${totalSpent.toLocaleString()} NIT`, icon: ArrowDownRight, color: "#f43f5e", change: `${transactions.filter((t) => t.type === "debit").length} hires` },
-                { label: "Agents Built", value: "0", icon: Wallet, color: "#818cf8", change: "Coming soon" },
+                { label: "Agents Built", value: agentsBuilt.toLocaleString(), icon: Wallet, color: "#818cf8", change: agentsBuilt > 0 ? "Live in marketplace" : "Publish your first" },
                 { label: "Referrals", value: "0", icon: Gift, color: "#06b6d4", change: "+50 NIT bonus" },
               ].map((card, i) => {
                 const Icon = card.icon;

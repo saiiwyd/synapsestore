@@ -8,6 +8,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
+import { usersTable } from "./users";
 
 export const agentsTable = pgTable("agents", {
   id: text("id").primaryKey(),
@@ -24,6 +25,10 @@ export const agentsTable = pgTable("agents", {
   tags: text("tags").array().notNull().default([]),
   featured: boolean("featured").notNull().default(false),
   promptTemplate: text("prompt_template").notNull().default(""),
+  createdByUserId: text("created_by_user_id").references(() => usersTable.id, {
+    onDelete: "set null",
+  }),
+  isPublished: boolean("is_published").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

@@ -28,6 +28,36 @@ export interface Agent {
   glow: string;
   tags: string[];
   featured: boolean;
+  createdByUserId?: string | null;
+}
+
+export interface CreateAgentRequest {
+  /**
+   * @minLength 3
+   * @maxLength 60
+   */
+  name: string;
+  /**
+   * @minLength 20
+   * @maxLength 280
+   */
+  description: string;
+  /** @minLength 1 */
+  category: string;
+  /** @maxLength 8 */
+  icon?: string;
+  /** @maxItems 5 */
+  tags?: string[];
+  /**
+   * @minimum 1
+   * @maximum 1000
+   */
+  price: number;
+  /**
+   * @minLength 20
+   * @maxLength 4000
+   */
+  prompt: string;
 }
 
 export interface CurrentUser {
