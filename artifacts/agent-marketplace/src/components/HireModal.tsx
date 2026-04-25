@@ -12,6 +12,7 @@ import {
   getGetWalletQueryKey,
   getListMyHiresQueryKey,
   type Agent,
+  type CurrentUser,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -40,8 +41,30 @@ type Deadline = "asap" | "1h" | "24h" | "custom";
 export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
   const { user } = useUser();
   const qc = useQueryClient();
-  const { data: me } = useGetMe();
-  const createHire = useCreateHire();
+  const { data: me } = useGetMe({ query: { queryKey: getGetMeQueryKey() } });
+  // True optimistic update: snapshot the current `me` cache, deduct the
+  // agent price locally, and roll back if the server rejects the hire.
+  const createHire = useCreateHire({
+    mutation: {
+      onMutate: async () => {
+        const meKey = getGetMeQueryKey();
+        await qc.cancelQueries({ queryKey: meKey });
+        const previousMe = qc.getQueryData<CurrentUser>(meKey);
+        if (previousMe && typeof previousMe.balance === "number") {
+          qc.setQueryData<CurrentUser>(meKey, {
+            ...previousMe,
+            balance: Math.max(0, previousMe.balance - agent.price),
+          });
+        }
+        return { previousMe };
+      },
+      onError: (_err, _vars, ctx) => {
+        if (ctx?.previousMe) {
+          qc.setQueryData<CurrentUser>(getGetMeQueryKey(), ctx.previousMe);
+        }
+      },
+    },
+  });
 
   const [step, setStep] = useState<Step>("form");
   const [errorMessage, setErrorMessage] = useState<string>("");
