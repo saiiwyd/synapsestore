@@ -6,12 +6,26 @@ import {
   walletsTable,
   transactionsTable,
 } from "@workspace/db";
-import { openai } from "@workspace/integrations-openai-ai-server";
+import { GoogleGenAI } from "@google/genai";
 import { logger } from "./logger";
 
 const POLL_INTERVAL_MS = 2_000;
 const MAX_TOKENS = 8192;
-const MODEL = "gpt-5.4";
+const MODEL = "gemini-2.5-flash";
+
+if (!process.env.AI_INTEGRATIONS_GEMINI_BASE_URL || !process.env.AI_INTEGRATIONS_GEMINI_API_KEY) {
+  throw new Error(
+    "Gemini integration not provisioned: AI_INTEGRATIONS_GEMINI_BASE_URL and AI_INTEGRATIONS_GEMINI_API_KEY must be set.",
+  );
+}
+
+const ai = new GoogleGenAI({
+  apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
+  httpOptions: {
+    apiVersion: "",
+    baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
+  },
+});
 // A hire that has been in 'running' for longer than this is considered
 // orphaned (worker crashed / was killed mid-call) and will be failed +
 // refunded. Generous enough to cover slow LLM calls but short enough that
@@ -68,19 +82,24 @@ async function runHire(hireId: string): Promise<void> {
     .trim();
 
   try {
-    const completion = await openai.chat.completions.create(
-      {
+    const completion = await Promise.race([
+      ai.models.generateContent({
         model: MODEL,
-        max_completion_tokens: MAX_TOKENS,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-      },
-      { timeout: LLM_CALL_TIMEOUT_MS },
-    );
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        config: {
+          systemInstruction: systemPrompt,
+          maxOutputTokens: MAX_TOKENS,
+        },
+      }),
+      new Promise<never>((_, reject) =>
+        setTimeout(
+          () => reject(new Error(`LLM call timed out after ${LLM_CALL_TIMEOUT_MS}ms`)),
+          LLM_CALL_TIMEOUT_MS,
+        ),
+      ),
+    ]);
 
-    const text = completion.choices[0]?.message?.content?.trim();
+    const text = completion.text?.trim();
     if (!text) {
       throw new Error("Empty response from model");
     }
