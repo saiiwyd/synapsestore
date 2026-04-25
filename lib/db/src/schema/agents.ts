@@ -23,6 +23,7 @@ export const agentsTable = pgTable("agents", {
   glow: text("glow").notNull(),
   tags: text("tags").array().notNull().default([]),
   featured: boolean("featured").notNull().default(false),
+  promptTemplate: text("prompt_template").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   CheckCircle2,
@@ -12,7 +13,14 @@ import {
   LogIn,
 } from "lucide-react";
 import { useAuth } from "@clerk/react";
-import { useListMyHires, getListMyHiresQueryKey, type HireWithAgent } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  useListMyHires,
+  getListMyHiresQueryKey,
+  getGetMeQueryKey,
+  getGetWalletQueryKey,
+  type HireWithAgent,
+} from "@workspace/api-client-react";
 
 interface MyAgentsProps {
   onSignIn?: (mode?: "signin" | "signup") => void;
@@ -41,9 +49,45 @@ function relativeTime(iso: string | null | undefined): string {
 
 export function MyAgents({ onSignIn }: MyAgentsProps) {
   const { isSignedIn, isLoaded } = useAuth();
+  const queryClient = useQueryClient();
   const { data: hires, isLoading } = useListMyHires({
-    query: { queryKey: getListMyHiresQueryKey(), enabled: !!isSignedIn },
+    query: {
+      queryKey: getListMyHiresQueryKey(),
+      enabled: !!isSignedIn,
+      // Poll while any hire is still in flight so users see live status updates.
+      refetchInterval: (query) => {
+        const data = query.state.data as HireWithAgent[] | undefined;
+        const hasInFlight = data?.some(
+          (h) => h.status === "queued" || h.status === "running",
+        );
+        return hasInFlight ? 2_000 : false;
+      },
+      refetchOnWindowFocus: true,
+    },
   });
+
+  // Invalidate wallet/me queries when a hire transitions out of an in-flight
+  // state (e.g. failed → user got refunded, completed → balance unchanged but
+  // transaction list grew). Keeps the nav balance + wallet drawer fresh.
+  const prevInFlightRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!hires) return;
+    const currentInFlight = new Set(
+      hires.filter((h) => h.status === "queued" || h.status === "running").map((h) => h.id),
+    );
+    let transitioned = false;
+    for (const id of prevInFlightRef.current) {
+      if (!currentInFlight.has(id)) {
+        transitioned = true;
+        break;
+      }
+    }
+    if (transitioned) {
+      void queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
+      void queryClient.invalidateQueries({ queryKey: getGetWalletQueryKey() });
+    }
+    prevInFlightRef.current = currentInFlight;
+  }, [hires, queryClient]);
 
   const completedCount = hires?.filter((h) => h.status === "completed").length ?? 0;
   const runningCount = hires?.filter((h) => h.status === "running" || h.status === "queued").length ?? 0;
@@ -216,72 +260,84 @@ export function MyAgents({ onSignIn }: MyAgentsProps) {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.15 + i * 0.06 }}
-                      className="rounded-xl p-4 flex items-center gap-4 group hover:border-white/10 transition-all"
+                      className="rounded-xl p-4 group hover:border-white/10 transition-all"
                       style={{ background: "rgba(17,20,28,0.92)", border: "1px solid rgba(255,255,255,0.06)" }}
                     >
-                      <div
-                        className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0"
-                        style={{
-                          background: `linear-gradient(135deg,${hire.agentColor}20,${hire.agentColor}08)`,
-                          border: `1px solid ${hire.agentColor}25`,
-                        }}
-                      >
-                        {hire.agentIcon}
-                      </div>
+                      <div className="flex items-center gap-4">
+                        <div
+                          className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0"
+                          style={{
+                            background: `linear-gradient(135deg,${hire.agentColor}20,${hire.agentColor}08)`,
+                            border: `1px solid ${hire.agentColor}25`,
+                          }}
+                        >
+                          {hire.agentIcon}
+                        </div>
 
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="text-sm font-semibold text-white">{hire.agentName}</h3>
-                          <div
-                            className="flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                            style={{
-                              background: config.bg,
-                              border: `1px solid ${config.border}`,
-                              color: config.color,
-                            }}
-                          >
-                            <StatusIcon
-                              className={`w-2.5 h-2.5 ${hire.status === "running" ? "animate-spin" : ""}`}
-                            />
-                            {config.label}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="text-sm font-semibold text-white">{hire.agentName}</h3>
+                            <div
+                              className="flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                              style={{
+                                background: config.bg,
+                                border: `1px solid ${config.border}`,
+                                color: config.color,
+                              }}
+                            >
+                              <StatusIcon
+                                className={`w-2.5 h-2.5 ${hire.status === "running" ? "animate-spin" : ""}`}
+                              />
+                              {config.label}
+                            </div>
                           </div>
-                        </div>
-                        <p className="text-xs truncate" style={{ color: "rgba(230,237,243,0.4)" }}>
-                          {hire.task}
-                        </p>
-                        {hire.result && (
-                          <p className="text-xs font-medium mt-0.5" style={{ color: config.color }}>
-                            {hire.result}
+                          <p className="text-xs truncate" style={{ color: "rgba(230,237,243,0.4)" }}>
+                            {hire.task}
                           </p>
-                        )}
+                        </div>
+
+                        <div className="flex items-center gap-3 shrink-0">
+                          <div className="text-right">
+                            <p className="text-[10px] mb-0.5" style={{ color: "rgba(230,237,243,0.3)" }}>
+                              {hire.status === "completed" ? completedTime : relativeTime(hire.createdAt)}
+                            </p>
+                            <p className="text-xs font-bold" style={{ color: "#f59e0b" }}>
+                              {hire.price} NIT
+                            </p>
+                          </div>
+                          {hire.status === "running" && (
+                            <button
+                              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/5"
+                              style={{ color: "rgba(230,237,243,0.3)", border: "1px solid rgba(255,255,255,0.06)" }}
+                            >
+                              <Pause className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          {hire.status === "completed" && (
+                            <button
+                              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/5"
+                              style={{ color: "rgba(230,237,243,0.3)", border: "1px solid rgba(255,255,255,0.06)" }}
+                            >
+                              <Play className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="text-right">
-                          <p className="text-[10px] mb-0.5" style={{ color: "rgba(230,237,243,0.3)" }}>
-                            {hire.status === "completed" ? completedTime : relativeTime(hire.createdAt)}
-                          </p>
-                          <p className="text-xs font-bold" style={{ color: "#f59e0b" }}>
-                            {hire.price} NIT
-                          </p>
+                      {hire.result && (
+                        <div
+                          className="mt-3 p-3 rounded-lg text-xs leading-relaxed whitespace-pre-wrap"
+                          style={{
+                            background: "rgba(0,0,0,0.25)",
+                            border: `1px solid ${config.border}`,
+                            color: hire.status === "failed" ? config.color : "rgba(230,237,243,0.85)",
+                            maxHeight: 320,
+                            overflowY: "auto",
+                          }}
+                        >
+                          {hire.result}
                         </div>
-                        {hire.status === "running" && (
-                          <button
-                            className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/5"
-                            style={{ color: "rgba(230,237,243,0.3)", border: "1px solid rgba(255,255,255,0.06)" }}
-                          >
-                            <Pause className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                        {hire.status === "completed" && (
-                          <button
-                            className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/5"
-                            style={{ color: "rgba(230,237,243,0.3)", border: "1px solid rgba(255,255,255,0.06)" }}
-                          >
-                            <Play className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
+                      )}
                     </motion.div>
                   );
                 })}
