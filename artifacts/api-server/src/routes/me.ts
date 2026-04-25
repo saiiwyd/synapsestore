@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { desc, eq, and, ne, sql } from "drizzle-orm";
+import { desc, eq, and, ne, sql, isNull } from "drizzle-orm";
 import {
   db,
   walletsTable,
@@ -199,18 +199,13 @@ router.post("/me/referral/apply", async (req, res) => {
 
   await ensureUser(userId);
 
+  const normalised = code.trim().toUpperCase();
+
   const [selfRow] = await db
-    .select({ referredBy: usersTable.referredBy, referralCode: usersTable.referralCode })
+    .select({ referralCode: usersTable.referralCode })
     .from(usersTable)
     .where(eq(usersTable.id, userId))
     .limit(1);
-
-  if (selfRow?.referredBy) {
-    res.status(400).json({ error: "You have already used a referral code", code: "already_used" });
-    return;
-  }
-
-  const normalised = code.trim().toUpperCase();
 
   if (selfRow?.referralCode === normalised) {
     res.status(400).json({ error: "You cannot use your own referral code", code: "self_referral" });
@@ -228,24 +223,41 @@ router.post("/me/referral/apply", async (req, res) => {
     return;
   }
 
-  await db.transaction(async (tx) => {
-    await tx.update(usersTable).set({ referredBy: inviter.id }).where(eq(usersTable.id, userId));
+  try {
+    await db.transaction(async (tx) => {
+      // Atomic: only updates when referred_by IS NULL — prevents race-condition double-credit
+      const claimed = await tx
+        .update(usersTable)
+        .set({ referredBy: inviter.id })
+        .where(and(eq(usersTable.id, userId), isNull(usersTable.referredBy)))
+        .returning({ id: usersTable.id });
 
-    await tx.insert(transactionsTable).values([
-      { userId, type: "credit", amount: REFERRAL_BONUS, label: "Referral bonus — welcome gift" },
-      { userId: inviter.id, type: "credit", amount: REFERRAL_BONUS, label: "Referral bonus — friend joined" },
-    ]);
+      if (claimed.length === 0) {
+        throw Object.assign(new Error("already_used"), { alreadyUsed: true });
+      }
 
-    await tx
-      .update(walletsTable)
-      .set({ balance: sql`${walletsTable.balance} + ${REFERRAL_BONUS}` })
-      .where(eq(walletsTable.userId, userId));
+      await tx.insert(transactionsTable).values([
+        { userId, type: "credit", amount: REFERRAL_BONUS, label: "Referral bonus — welcome gift" },
+        { userId: inviter.id, type: "credit", amount: REFERRAL_BONUS, label: "Referral bonus — friend joined" },
+      ]);
 
-    await tx
-      .update(walletsTable)
-      .set({ balance: sql`${walletsTable.balance} + ${REFERRAL_BONUS}` })
-      .where(eq(walletsTable.userId, inviter.id));
-  });
+      await tx
+        .update(walletsTable)
+        .set({ balance: sql`${walletsTable.balance} + ${REFERRAL_BONUS}` })
+        .where(eq(walletsTable.userId, userId));
+
+      await tx
+        .update(walletsTable)
+        .set({ balance: sql`${walletsTable.balance} + ${REFERRAL_BONUS}` })
+        .where(eq(walletsTable.userId, inviter.id));
+    });
+  } catch (err: unknown) {
+    if (err && typeof err === "object" && "alreadyUsed" in err) {
+      res.status(400).json({ error: "You have already used a referral code", code: "already_used" });
+      return;
+    }
+    throw err;
+  }
 
   const updated = await ensureUser(userId);
   res.json(updated);

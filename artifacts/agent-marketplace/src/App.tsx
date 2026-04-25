@@ -18,7 +18,11 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
+import {
+  useGetMe,
+  getGetMeQueryKey,
+  useApplyReferral,
+} from "@workspace/api-client-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppNav } from "@/components/AppNav";
@@ -131,6 +135,13 @@ function SignInPage() {
 }
 
 function SignUpPage() {
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get("ref");
+    if (ref?.trim()) {
+      localStorage.setItem("pendingReferralCode", ref.trim().toUpperCase());
+    }
+  }, []);
+
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-[#0a0c12] px-4 py-10">
       <SignUp
@@ -146,6 +157,23 @@ function SignUpPage() {
 function EnsureUserBootstrap() {
   const { isSignedIn } = useAuth();
   useGetMe({ query: { queryKey: getGetMeQueryKey(), enabled: !!isSignedIn } });
+  return null;
+}
+
+function ReferralAutoApply() {
+  const { isSignedIn } = useAuth();
+  const applyReferral = useApplyReferral();
+  const appliedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isSignedIn || appliedRef.current) return;
+    const code = localStorage.getItem("pendingReferralCode");
+    if (!code) return;
+    appliedRef.current = true;
+    localStorage.removeItem("pendingReferralCode");
+    applyReferral.mutate({ data: { code } });
+  }, [isSignedIn, applyReferral]);
+
   return null;
 }
 
@@ -271,6 +299,7 @@ function ClerkProviderWithRoutes() {
       <QueryClientProvider client={queryClient}>
         <ClerkQueryClientCacheInvalidator />
         <EnsureUserBootstrap />
+        <ReferralAutoApply />
         <AuthGateProvider>
           <TooltipProvider>
             <Switch>
