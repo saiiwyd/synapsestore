@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db, usersTable, walletsTable, transactionsTable } from "@workspace/db";
 import { clerkClient } from "@clerk/express";
 
-const STARTER_BALANCE = 100;
+const STARTER_BALANCE = 1000;
 
 export interface EnsuredUser {
   id: string;

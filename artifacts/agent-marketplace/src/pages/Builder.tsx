@@ -315,14 +315,26 @@ const EMPTY_FORM: PublishFormState = {
 interface PublishModalProps {
   onClose: () => void;
   defaultPrompt?: string;
+  defaultName?: string;
+  defaultDescription?: string;
+  defaultTags?: string;
 }
 
-function PublishModal({ onClose, defaultPrompt = "" }: PublishModalProps) {
+function PublishModal({
+  onClose,
+  defaultPrompt = "",
+  defaultName = "",
+  defaultDescription = "",
+  defaultTags = "",
+}: PublishModalProps) {
   const qc = useQueryClient();
   const createAgent = useCreateAgent();
   const [form, setForm] = useState<PublishFormState>({
     ...EMPTY_FORM,
     prompt: defaultPrompt,
+    name: defaultName,
+    description: defaultDescription,
+    tags: defaultTags,
   });
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ name: string } | null>(null);
@@ -1005,6 +1017,9 @@ export function Builder() {
   };
 
   const [draftPrompt, setDraftPrompt] = useState("");
+  const [draftName, setDraftName] = useState("");
+  const [draftDescription, setDraftDescription] = useState("");
+  const [draftTags, setDraftTags] = useState("");
 
   const handlePublishClick = () => {
     const aiNode = nodes.find((n) => {
@@ -1019,10 +1034,43 @@ export function Builder() {
       );
     });
     const aiCfg = aiNode ? ((aiNode.data as CustomNodeData).config || {}) : {};
+    const aiData = aiNode ? (aiNode.data as CustomNodeData) : null;
     const promptVal = (aiCfg as any).prompt;
     const draft =
       typeof promptVal === "string" && promptVal.trim() ? promptVal : "";
+
+    const triggerNode = nodes.find((n) => {
+      const lbl = ((n.data as CustomNodeData).label || "").toLowerCase();
+      return lbl.includes("trigger") || lbl.includes("manual") || lbl.includes("schedule") || lbl.includes("webhook in");
+    });
+    const actionNode = nodes.find((n) => {
+      const lbl = ((n.data as CustomNodeData).label || "").toLowerCase();
+      return lbl.includes("slack") || lbl.includes("discord") || lbl.includes("webhook") || lbl.includes("email") || lbl.includes("output");
+    });
+
+    const aiLabel = aiData?.label || "AI";
+    const triggerLabel = triggerNode ? (triggerNode.data as CustomNodeData).label : "";
+    const actionLabel = actionNode ? (actionNode.data as CustomNodeData).label : "";
+
+    const name = aiData ? `${aiLabel} Agent` : "Custom Agent";
+    const descParts: string[] = [];
+    if (aiLabel) descParts.push(`An AI agent powered by ${aiLabel}`);
+    if (triggerLabel) descParts.push(`triggered via ${triggerLabel}`);
+    if (actionLabel) descParts.push(`with results delivered through ${actionLabel}`);
+    const description =
+      descParts.length > 0
+        ? descParts.join(", ") + ". Customize the prompt below to tell the agent what to do."
+        : "";
+    const tags = [aiLabel, triggerLabel, actionLabel]
+      .filter(Boolean)
+      .map((t) => t.split(" ")[0])
+      .slice(0, 5)
+      .join(", ");
+
     setDraftPrompt(draft);
+    setDraftName(name);
+    setDraftDescription(description);
+    setDraftTags(tags);
 
     if (isSignedIn) {
       setShowPublish(true);
@@ -1614,7 +1662,15 @@ export function Builder() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {showPublish && <PublishModal onClose={() => setShowPublish(false)} defaultPrompt={draftPrompt} />}
+        {showPublish && (
+          <PublishModal
+            onClose={() => setShowPublish(false)}
+            defaultPrompt={draftPrompt}
+            defaultName={draftName}
+            defaultDescription={draftDescription}
+            defaultTags={draftTags}
+          />
+        )}
       </AnimatePresence>
     </div>
   );

@@ -30,7 +30,7 @@ function NitBalance({ onClick, mobile }: { onClick: () => void; mobile?: boolean
 
   const display = isSignedIn
     ? balance?.toLocaleString() ?? "—"
-    : "100";
+    : "1,000";
 
   return (
     <button
@@ -40,7 +40,7 @@ function NitBalance({ onClick, mobile }: { onClick: () => void; mobile?: boolean
         background: "rgba(245,158,11,0.08)",
         border: "1px solid rgba(245,158,11,0.15)",
       }}
-      title={isSignedIn ? "Your NIT-Coin balance" : "Sign up to claim 100 NIT free"}
+      title={isSignedIn ? "Your NIT-Coin balance" : "Sign up to claim 1,000 NIT free"}
     >
       <div
         className={`${mobile ? "w-3.5 h-3.5 text-[8px]" : "w-4 h-4 text-[9px]"} rounded-md flex items-center justify-center font-black text-white`}
