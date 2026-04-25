@@ -111,6 +111,52 @@ export const ListMyHiresResponseItem = zod.object({
 export const ListMyHiresResponse = zod.array(ListMyHiresResponseItem);
 
 /**
+ * @summary Simulate a NIT-Coin top-up purchase (no real payment)
+ */
+export const TopUpBody = zod.object({
+  packageId: zod.enum(["nitpack_100", "nitpack_500", "nitpack_2000"]),
+});
+
+export const TopUpResponse = zod.object({
+  balance: zod.number(),
+  transactions: zod.array(
+    zod.object({
+      id: zod.string(),
+      type: zod.enum(["credit", "debit"]),
+      amount: zod.number(),
+      label: zod.string(),
+      hireId: zod.string().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+/**
+ * @summary Get or create the current user's referral info
+ */
+export const GetReferralResponse = zod.object({
+  code: zod.string(),
+  link: zod.string(),
+  referralsCount: zod.number(),
+  totalBonusEarned: zod.number().optional(),
+});
+
+/**
+ * @summary Apply a referral code (one-time, +50 NIT for both users)
+ */
+
+export const ApplyReferralBody = zod.object({
+  code: zod.string().min(1),
+});
+
+export const ApplyReferralResponse = zod.object({
+  id: zod.string(),
+  email: zod.string().nullish(),
+  displayName: zod.string().nullish(),
+  balance: zod.number(),
+});
+
+/**
  * @summary Hire an agent (atomic debit + queue)
  */
 

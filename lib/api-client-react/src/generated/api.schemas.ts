@@ -105,6 +105,31 @@ export interface CreateHireRequest {
   notifyEmail?: string | null;
 }
 
+export type TopUpRequestPackageId =
+  (typeof TopUpRequestPackageId)[keyof typeof TopUpRequestPackageId];
+
+export const TopUpRequestPackageId = {
+  nitpack_100: "nitpack_100",
+  nitpack_500: "nitpack_500",
+  nitpack_2000: "nitpack_2000",
+} as const;
+
+export interface TopUpRequest {
+  packageId: TopUpRequestPackageId;
+}
+
+export interface ReferralInfo {
+  code: string;
+  link: string;
+  referralsCount: number;
+  totalBonusEarned?: number;
+}
+
+export interface ApplyReferralRequest {
+  /** @minLength 1 */
+  code: string;
+}
+
 export type ListAgentsParams = {
   category?: string;
   search?: string;

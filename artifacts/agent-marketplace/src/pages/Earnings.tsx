@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   TrendingUp,
   ArrowUpRight,
@@ -8,13 +9,27 @@ import {
   Download,
   Loader2,
   LogIn,
+  X,
+  Copy,
+  Check,
+  Zap,
+  Share2,
 } from "lucide-react";
 import { useAuth } from "@clerk/react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetWallet,
   getGetWalletQueryKey,
+  getGetMeQueryKey,
+  useTopUp,
+  useGetReferral,
+  getGetReferralQueryKey,
+  useApplyReferral,
+  ApiError,
   type Transaction,
+  type TopUpRequestPackageId,
 } from "@workspace/api-client-react";
+import { useAuthGate } from "@/state/AuthGate";
 
 interface EarningsProps {
   onSignIn?: (mode?: "signin" | "signup") => void;
@@ -37,8 +52,359 @@ function shortHash(id: string): string {
   return `0x${id.replace(/-/g, "").slice(0, 4)}`;
 }
 
+const PACKAGES = [
+  { id: "nitpack_100", nit: 100, label: "Starter", badge: null, priceLabel: "Free top-up", color: "#34d399", glow: "rgba(52,211,153,0.18)" },
+  { id: "nitpack_500", nit: 500, label: "Popular", badge: "BEST VALUE", priceLabel: "Simulated $4.99", color: "#388bfd", glow: "rgba(56,139,253,0.18)" },
+  { id: "nitpack_2000", nit: 2000, label: "Pro", badge: null, priceLabel: "Simulated $19.99", color: "#a78bfa", glow: "rgba(167,139,250,0.18)" },
+] as const;
+
+function TopUpModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+  const qc = useQueryClient();
+  const topUp = useTopUp();
+  const [selected, setSelected] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const [nitAwarded, setNitAwarded] = useState(0);
+
+  const handleBuy = async (packageId: string) => {
+    setSelected(packageId);
+    try {
+      await topUp.mutateAsync({ data: { packageId: packageId as TopUpRequestPackageId } });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: getGetWalletQueryKey() }),
+        qc.invalidateQueries({ queryKey: getGetMeQueryKey() }),
+      ]);
+      const pkg = PACKAGES.find((p) => p.id === packageId);
+      setNitAwarded(pkg?.nit ?? 0);
+      setDone(true);
+      onSuccess();
+    } catch {
+      setSelected(null);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[200] flex items-center justify-center px-4 py-8"
+      style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(8px)" }}
+      onClick={(e) => e.target === e.currentTarget && !topUp.isPending && onClose()}
+    >
+      <motion.div
+        initial={{ scale: 0.93, opacity: 0, y: 14 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.93, opacity: 0, y: 14 }}
+        transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+        className="relative w-full max-w-lg rounded-2xl overflow-hidden"
+        style={{
+          background: "rgba(13,17,23,0.98)",
+          border: "1px solid rgba(255,255,255,0.1)",
+          boxShadow: "0 0 0 1px rgba(245,158,11,0.1),0 0 60px 12px rgba(245,158,11,0.07),0 32px 80px rgba(0,0,0,0.7)",
+        }}
+      >
+        <button
+          onClick={onClose}
+          disabled={topUp.isPending}
+          className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full flex items-center justify-center bg-white/8 hover:bg-white/12 text-white/60 hover:text-white transition-all"
+        >
+          <X className="w-4 h-4" />
+        </button>
+
+        <div className="p-6">
+          {done ? (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="py-6 text-center"
+            >
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)", boxShadow: "0 0 28px rgba(245,158,11,0.5)" }}
+              >
+                <Check className="w-8 h-8 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-white mb-2">
+                +{nitAwarded.toLocaleString()} NIT added!
+              </h3>
+              <p className="text-sm text-white/50 mb-5">Your balance has been updated.</p>
+              <button
+                onClick={onClose}
+                className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white"
+                style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}
+              >
+                Done
+              </button>
+            </motion.div>
+          ) : (
+            <>
+              <div className="text-center mb-6">
+                <div
+                  className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-white text-lg mx-auto mb-3"
+                  style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)", boxShadow: "0 0 20px rgba(245,158,11,0.35)" }}
+                >
+                  N
+                </div>
+                <h2 className="text-lg font-bold text-white">Top Up NIT-Coins</h2>
+                <p className="text-sm text-white/45 mt-1">
+                  Choose a package to add to your wallet
+                </p>
+                <div
+                  className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs"
+                  style={{ background: "rgba(52,211,153,0.1)", border: "1px solid rgba(52,211,153,0.2)", color: "#34d399" }}
+                >
+                  <Zap className="w-3 h-3" />
+                  Instant credit • Simulated payment
+                </div>
+              </div>
+
+              <div className="grid gap-3">
+                {PACKAGES.map((pkg) => {
+                  const isLoading = topUp.isPending && selected === pkg.id;
+                  return (
+                    <motion.button
+                      key={pkg.id}
+                      onClick={() => !topUp.isPending && handleBuy(pkg.id)}
+                      disabled={topUp.isPending}
+                      whileHover={{ scale: topUp.isPending ? 1 : 1.015 }}
+                      whileTap={{ scale: topUp.isPending ? 1 : 0.99 }}
+                      className="w-full text-left rounded-xl p-4 transition-all flex items-center justify-between group"
+                      style={{
+                        background: `rgba(255,255,255,0.03)`,
+                        border: `1px solid ${selected === pkg.id && !done ? pkg.color + "50" : "rgba(255,255,255,0.07)"}`,
+                        boxShadow: selected === pkg.id && !done ? `0 0 20px ${pkg.glow}` : "none",
+                      }}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-white text-sm shrink-0"
+                          style={{ background: `linear-gradient(135deg, ${pkg.color}33, ${pkg.color}18)`, border: `1px solid ${pkg.color}30` }}
+                        >
+                          {pkg.nit >= 1000 ? `${pkg.nit / 1000}k` : pkg.nit}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-bold text-white">{pkg.label}</span>
+                            {pkg.badge && (
+                              <span
+                                className="text-[9px] font-bold px-1.5 py-0.5 rounded-full tracking-wide"
+                                style={{ background: `${pkg.color}20`, color: pkg.color, border: `1px solid ${pkg.color}30` }}
+                              >
+                                {pkg.badge}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-xs text-white/40">{pkg.priceLabel}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-base font-black" style={{ color: pkg.color }}>
+                          +{pkg.nit.toLocaleString()} NIT
+                        </span>
+                        {isLoading ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-white/40" />
+                        ) : (
+                          <ArrowUpRight
+                            className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity"
+                            style={{ color: pkg.color }}
+                          />
+                        )}
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+  return (
+    <button
+      onClick={copy}
+      className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all hover:opacity-90"
+      style={{
+        background: copied ? "rgba(52,211,153,0.12)" : "rgba(255,255,255,0.06)",
+        border: copied ? "1px solid rgba(52,211,153,0.25)" : "1px solid rgba(255,255,255,0.1)",
+        color: copied ? "#34d399" : "rgba(230,237,243,0.6)",
+      }}
+    >
+      {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+      {copied ? "Copied!" : "Copy"}
+    </button>
+  );
+}
+
+function ReferralSection() {
+  const qc = useQueryClient();
+  const { data: referral, isLoading } = useGetReferral({
+    query: { queryKey: getGetReferralQueryKey() },
+  });
+  const applyReferral = useApplyReferral();
+  const [applyCode, setApplyCode] = useState("");
+  const [applyError, setApplyError] = useState("");
+  const [applySuccess, setApplySuccess] = useState(false);
+
+  const handleApply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setApplyError("");
+    if (!applyCode.trim()) return;
+    try {
+      await applyReferral.mutateAsync({ data: { code: applyCode.trim() } });
+      await qc.invalidateQueries({ queryKey: getGetWalletQueryKey() });
+      await qc.invalidateQueries({ queryKey: getGetMeQueryKey() });
+      await qc.invalidateQueries({ queryKey: getGetReferralQueryKey() });
+      setApplySuccess(true);
+      setApplyCode("");
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        const d = err.data as { error?: string; code?: string } | null;
+        if (d?.code === "already_used") {
+          setApplyError("You've already used a referral code.");
+          setApplySuccess(true);
+        } else {
+          setApplyError(d?.error ?? "Invalid referral code.");
+        }
+      } else {
+        setApplyError("Something went wrong. Try again.");
+      }
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="w-5 h-5 animate-spin text-white/30" />
+      </div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2 }}
+      className="rounded-xl p-5 mb-5"
+      style={{ background: "rgba(17,20,28,0.92)", border: "1px solid rgba(255,255,255,0.06)" }}
+    >
+      <div className="flex items-center gap-2 mb-4">
+        <div
+          className="w-8 h-8 rounded-lg flex items-center justify-center"
+          style={{ background: "rgba(6,182,212,0.12)", border: "1px solid rgba(6,182,212,0.2)" }}
+        >
+          <Gift className="w-4 h-4" style={{ color: "#06b6d4" }} />
+        </div>
+        <div>
+          <h2 className="text-sm font-semibold text-white">Referrals</h2>
+          <p className="text-[11px] text-white/40">Invite friends, earn 50 NIT each</p>
+        </div>
+        <div className="ml-auto text-right">
+          <p className="text-xs font-semibold" style={{ color: "#06b6d4" }}>
+            {referral?.referralsCount ?? 0} referred
+          </p>
+          {(referral?.totalBonusEarned ?? 0) > 0 && (
+            <p className="text-[11px] text-white/40">+{referral!.totalBonusEarned} NIT earned</p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <div>
+          <p className="text-[11px] font-semibold text-white/40 uppercase tracking-widest mb-1.5">Your code</p>
+          <div
+            className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg"
+            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
+          >
+            <span className="font-mono text-sm font-bold text-white tracking-[0.15em]">
+              {referral?.code ?? "—"}
+            </span>
+            {referral?.code && <CopyButton text={referral.code} />}
+          </div>
+        </div>
+        <div>
+          <p className="text-[11px] font-semibold text-white/40 uppercase tracking-widest mb-1.5">Share link</p>
+          <div
+            className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg"
+            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
+          >
+            <span className="text-[11px] text-white/50 truncate font-mono">
+              {referral?.link ? referral.link.replace(/^https?:\/\//, "") : "—"}
+            </span>
+            {referral?.link && (
+              <div className="flex items-center gap-1 shrink-0">
+                <CopyButton text={referral.link} />
+                <a
+                  href={`https://twitter.com/intent/tweet?text=I'm using Synapstore to hire AI agents. Get 50 free NIT with my code: ${referral.code}%0A${encodeURIComponent(referral.link)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium transition-all hover:opacity-90"
+                  style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(230,237,243,0.6)" }}
+                >
+                  <Share2 className="w-3 h-3" />
+                  Share
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {!applySuccess ? (
+        <form onSubmit={handleApply} className="mt-4 flex items-center gap-2">
+          <input
+            type="text"
+            value={applyCode}
+            onChange={(e) => {
+              setApplyCode(e.target.value.toUpperCase());
+              setApplyError("");
+            }}
+            placeholder="Enter a friend's referral code"
+            maxLength={12}
+            className="flex-1 text-sm bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-2 text-white placeholder:text-white/25 focus:outline-none focus:border-cyan-500/40 transition-all"
+          />
+          <button
+            type="submit"
+            disabled={!applyCode.trim() || applyReferral.isPending}
+            className="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 disabled:opacity-40 flex items-center gap-1.5"
+            style={{ background: "rgba(6,182,212,0.15)", border: "1px solid rgba(6,182,212,0.25)", color: "#06b6d4" }}
+          >
+            {applyReferral.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+            Apply
+          </button>
+        </form>
+      ) : (
+        <div
+          className="mt-4 flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm"
+          style={{ background: "rgba(52,211,153,0.08)", border: "1px solid rgba(52,211,153,0.2)", color: "#34d399" }}
+        >
+          <Check className="w-4 h-4 shrink-0" />
+          <span>Referral code applied — +50 NIT added to your wallet!</span>
+        </div>
+      )}
+      {applyError && !applySuccess && (
+        <p className="mt-2 text-xs text-rose-400">{applyError}</p>
+      )}
+    </motion.div>
+  );
+}
+
 export function Earnings({ onSignIn }: EarningsProps) {
   const { isSignedIn, isLoaded } = useAuth();
+  const { withAuth } = useAuthGate();
+  const [showTopUp, setShowTopUp] = useState(false);
+  const [showWithdrawHint, setShowWithdrawHint] = useState(false);
+
   const { data: wallet, isLoading } = useGetWallet({
     query: { queryKey: getGetWalletQueryKey(), enabled: !!isSignedIn },
   });
@@ -58,9 +424,14 @@ export function Earnings({ onSignIn }: EarningsProps) {
     .filter((t) => new Date(t.createdAt).getTime() > oneWeekAgo)
     .reduce((s, t) => s + (t.type === "credit" ? t.amount : -t.amount), 0);
 
+  const handleTopUp = () => {
+    withAuth("signin", () => setShowTopUp(true), "Sign in to top up your NIT-Coin wallet");
+  };
+
   return (
     <div className="flex-1 overflow-y-auto relative aurora-earnings">
       <div className="absolute inset-0 grid-bg opacity-20 pointer-events-none" />
+
       <div
         className="sticky top-0 z-30 relative"
         style={{
@@ -79,11 +450,7 @@ export function Earnings({ onSignIn }: EarningsProps) {
             </div>
             <button
               className="flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 rounded-lg transition-all hover:opacity-90"
-              style={{
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                color: "rgba(230,237,243,0.6)",
-              }}
+              style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(230,237,243,0.6)" }}
             >
               <Download className="w-3.5 h-3.5" />
               Export
@@ -158,7 +525,7 @@ export function Earnings({ onSignIn }: EarningsProps) {
                 className="absolute -right-10 -top-10 w-48 h-48 rounded-full pointer-events-none"
                 style={{ background: "radial-gradient(circle, rgba(245,158,11,0.12), transparent 70%)" }}
               />
-              <div className="relative z-10 flex items-start justify-between">
+              <div className="relative z-10 flex items-start justify-between flex-wrap gap-4">
                 <div>
                   <div className="flex items-center gap-3 mb-4">
                     <div
@@ -180,43 +547,50 @@ export function Earnings({ onSignIn }: EarningsProps) {
                     style={{ color: weekDelta >= 0 ? "#34d399" : "#f43f5e" }}
                   >
                     <TrendingUp className="w-3.5 h-3.5" />
-                    <span>
-                      {weekDelta >= 0 ? "+" : ""}
-                      {weekDelta} NIT this week
-                    </span>
+                    <span>{weekDelta >= 0 ? "+" : ""}{weekDelta} NIT this week</span>
                   </div>
                 </div>
                 <div className="flex gap-2 mt-1">
                   <button
-                    className="px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:opacity-90"
-                    style={{
-                      background: "linear-gradient(135deg,#f59e0b,#f97316)",
-                      color: "white",
-                      boxShadow: "0 0 16px rgba(245,158,11,0.3)",
-                    }}
+                    onClick={handleTopUp}
+                    className="px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:opacity-90 active:scale-95"
+                    style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)", color: "white", boxShadow: "0 0 16px rgba(245,158,11,0.3)" }}
                   >
                     Top Up
                   </button>
-                  <button
-                    className="px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:opacity-90"
-                    style={{
-                      background: "rgba(255,255,255,0.06)",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      color: "rgba(230,237,243,0.7)",
-                    }}
-                  >
-                    Withdraw
-                  </button>
+                  <div className="relative">
+                    <button
+                      onClick={() => setShowWithdrawHint(!showWithdrawHint)}
+                      className="px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:opacity-90"
+                      style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(230,237,243,0.7)" }}
+                    >
+                      Withdraw
+                    </button>
+                    <AnimatePresence>
+                      {showWithdrawHint && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                          className="absolute right-0 top-full mt-2 w-56 rounded-xl px-4 py-3 text-sm z-50"
+                          style={{ background: "rgba(17,20,28,0.98)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "0 16px 40px rgba(0,0,0,0.5)" }}
+                        >
+                          <p className="text-white/80 font-medium mb-0.5">Coming soon</p>
+                          <p className="text-white/40 text-xs">Withdrawals will be available after launch. Your balance is safe.</p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 </div>
               </div>
             </motion.div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
               {[
-                { label: "Total Earned", value: `${totalEarned.toLocaleString()} NIT`, icon: ArrowUpRight,  color: "#34d399", change: `${transactions.filter(t => t.type === "credit").length} credits` },
-                { label: "Total Spent",  value: `${totalSpent.toLocaleString()} NIT`,  icon: ArrowDownRight, color: "#f43f5e", change: `${transactions.filter(t => t.type === "debit").length} hires` },
-                { label: "Agents Built", value: "0",                                    icon: Wallet,         color: "#818cf8", change: "Coming soon" },
-                { label: "Referrals",    value: "0",                                    icon: Gift,           color: "#06b6d4", change: "+50 NIT bonus" },
+                { label: "Total Earned", value: `${totalEarned.toLocaleString()} NIT`, icon: ArrowUpRight, color: "#34d399", change: `${transactions.filter((t) => t.type === "credit").length} credits` },
+                { label: "Total Spent", value: `${totalSpent.toLocaleString()} NIT`, icon: ArrowDownRight, color: "#f43f5e", change: `${transactions.filter((t) => t.type === "debit").length} hires` },
+                { label: "Agents Built", value: "0", icon: Wallet, color: "#818cf8", change: "Coming soon" },
+                { label: "Referrals", value: "0", icon: Gift, color: "#06b6d4", change: "+50 NIT bonus" },
               ].map((card, i) => {
                 const Icon = card.icon;
                 return (
@@ -244,6 +618,8 @@ export function Earnings({ onSignIn }: EarningsProps) {
               })}
             </div>
 
+            <ReferralSection />
+
             <div
               className="rounded-xl overflow-hidden"
               style={{ background: "rgba(17,20,28,0.92)", border: "1px solid rgba(255,255,255,0.06)" }}
@@ -253,18 +629,12 @@ export function Earnings({ onSignIn }: EarningsProps) {
                 style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
               >
                 <h2 className="text-sm font-semibold" style={{ color: "rgba(230,237,243,0.6)" }}>Recent Transactions</h2>
-                <span className="text-xs" style={{ color: "rgba(230,237,243,0.3)" }}>
-                  {transactions.length} records
-                </span>
+                <span className="text-xs" style={{ color: "rgba(230,237,243,0.3)" }}>{transactions.length} records</span>
               </div>
 
               <div
                 className="grid grid-cols-12 px-5 py-2.5 text-[11px] font-semibold"
-                style={{
-                  color: "rgba(230,237,243,0.35)",
-                  borderBottom: "1px solid rgba(255,255,255,0.04)",
-                  background: "rgba(255,255,255,0.01)",
-                }}
+                style={{ color: "rgba(230,237,243,0.35)", borderBottom: "1px solid rgba(255,255,255,0.04)", background: "rgba(255,255,255,0.01)" }}
               >
                 <span className="col-span-1">Type</span>
                 <span className="col-span-6">Description</span>
@@ -276,7 +646,7 @@ export function Earnings({ onSignIn }: EarningsProps) {
               {transactions.length === 0 ? (
                 <div className="px-5 py-12 text-center">
                   <p className="text-sm text-white/50">No transactions yet</p>
-                  <p className="text-xs text-white/30 mt-1">Hire an agent to see activity here</p>
+                  <p className="text-xs text-white/30 mt-1">Hire an agent or top up to see activity here</p>
                 </div>
               ) : (
                 <div className="divide-y" style={{ borderColor: "rgba(255,255,255,0.04)" }}>
@@ -318,6 +688,15 @@ export function Earnings({ onSignIn }: EarningsProps) {
           </>
         )}
       </div>
+
+      <AnimatePresence>
+        {showTopUp && (
+          <TopUpModal
+            onClose={() => setShowTopUp(false)}
+            onSuccess={() => {}}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

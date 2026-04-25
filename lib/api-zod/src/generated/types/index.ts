@@ -7,6 +7,7 @@
  */
 
 export * from "./agent";
+export * from "./applyReferralRequest";
 export * from "./createHireRequest";
 export * from "./createHireRequestDeadline";
 export * from "./currentUser";
@@ -15,6 +16,9 @@ export * from "./healthStatus";
 export * from "./hireWithAgent";
 export * from "./hireWithAgentStatus";
 export * from "./listAgentsParams";
+export * from "./referralInfo";
+export * from "./topUpRequest";
+export * from "./topUpRequestPackageId";
 export * from "./transaction";
 export * from "./transactionType";
 export * from "./walletWithTransactions";

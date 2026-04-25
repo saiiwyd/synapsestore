@@ -18,12 +18,15 @@ import type {
 
 import type {
   Agent,
+  ApplyReferralRequest,
   CreateHireRequest,
   CurrentUser,
   Error,
   HealthStatus,
   HireWithAgent,
   ListAgentsParams,
+  ReferralInfo,
+  TopUpRequest,
   WalletWithTransactions,
 } from "./api.schemas";
 
@@ -494,6 +497,253 @@ export function useListMyHires<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Simulate a NIT-Coin top-up purchase (no real payment)
+ */
+export const getTopUpUrl = () => {
+  return `/api/me/topup`;
+};
+
+export const topUp = async (
+  topUpRequest: TopUpRequest,
+  options?: RequestInit,
+): Promise<WalletWithTransactions> => {
+  return customFetch<WalletWithTransactions>(getTopUpUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(topUpRequest),
+  });
+};
+
+export const getTopUpMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof topUp>>,
+    TError,
+    { data: BodyType<TopUpRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof topUp>>,
+  TError,
+  { data: BodyType<TopUpRequest> },
+  TContext
+> => {
+  const mutationKey = ["topUp"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof topUp>>,
+    { data: BodyType<TopUpRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return topUp(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type TopUpMutationResult = NonNullable<
+  Awaited<ReturnType<typeof topUp>>
+>;
+export type TopUpMutationBody = BodyType<TopUpRequest>;
+export type TopUpMutationError = ErrorType<Error>;
+
+/**
+ * @summary Simulate a NIT-Coin top-up purchase (no real payment)
+ */
+export const useTopUp = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof topUp>>,
+    TError,
+    { data: BodyType<TopUpRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof topUp>>,
+  TError,
+  { data: BodyType<TopUpRequest> },
+  TContext
+> => {
+  return useMutation(getTopUpMutationOptions(options));
+};
+
+/**
+ * @summary Get or create the current user's referral info
+ */
+export const getGetReferralUrl = () => {
+  return `/api/me/referral`;
+};
+
+export const getReferral = async (
+  options?: RequestInit,
+): Promise<ReferralInfo> => {
+  return customFetch<ReferralInfo>(getGetReferralUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetReferralQueryKey = () => {
+  return [`/api/me/referral`] as const;
+};
+
+export const getGetReferralQueryOptions = <
+  TData = Awaited<ReturnType<typeof getReferral>>,
+  TError = ErrorType<Error>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getReferral>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetReferralQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getReferral>>> = ({
+    signal,
+  }) => getReferral({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getReferral>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetReferralQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getReferral>>
+>;
+export type GetReferralQueryError = ErrorType<Error>;
+
+/**
+ * @summary Get or create the current user's referral info
+ */
+
+export function useGetReferral<
+  TData = Awaited<ReturnType<typeof getReferral>>,
+  TError = ErrorType<Error>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getReferral>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetReferralQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Apply a referral code (one-time, +50 NIT for both users)
+ */
+export const getApplyReferralUrl = () => {
+  return `/api/me/referral/apply`;
+};
+
+export const applyReferral = async (
+  applyReferralRequest: ApplyReferralRequest,
+  options?: RequestInit,
+): Promise<CurrentUser> => {
+  return customFetch<CurrentUser>(getApplyReferralUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(applyReferralRequest),
+  });
+};
+
+export const getApplyReferralMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof applyReferral>>,
+    TError,
+    { data: BodyType<ApplyReferralRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof applyReferral>>,
+  TError,
+  { data: BodyType<ApplyReferralRequest> },
+  TContext
+> => {
+  const mutationKey = ["applyReferral"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof applyReferral>>,
+    { data: BodyType<ApplyReferralRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return applyReferral(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ApplyReferralMutationResult = NonNullable<
+  Awaited<ReturnType<typeof applyReferral>>
+>;
+export type ApplyReferralMutationBody = BodyType<ApplyReferralRequest>;
+export type ApplyReferralMutationError = ErrorType<Error>;
+
+/**
+ * @summary Apply a referral code (one-time, +50 NIT for both users)
+ */
+export const useApplyReferral = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof applyReferral>>,
+    TError,
+    { data: BodyType<ApplyReferralRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof applyReferral>>,
+  TError,
+  { data: BodyType<ApplyReferralRequest> },
+  TContext
+> => {
+  return useMutation(getApplyReferralMutationOptions(options));
+};
 
 /**
  * @summary Hire an agent (atomic debit + queue)

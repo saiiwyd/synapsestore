@@ -130,6 +130,84 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /me/topup:
+    post:
+      operationId: topUp
+      tags: [me]
+      summary: Simulate a NIT-Coin top-up purchase (no real payment)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TopUpRequest"
+      responses:
+        "200":
+          description: Updated wallet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletWithTransactions"
+        "400":
+          description: Invalid package
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /me/referral:
+    get:
+      operationId: getReferral
+      tags: [me]
+      summary: Get or create the current user's referral info
+      responses:
+        "200":
+          description: Referral info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralInfo"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /me/referral/apply:
+    post:
+      operationId: applyReferral
+      tags: [me]
+      summary: Apply a referral code (one-time, +50 NIT for both users)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplyReferralRequest"
+      responses:
+        "200":
+          description: Updated wallet after referral credit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUser"
+        "400":
+          description: Invalid or already-used referral code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /hires:
     post:
       operationId: createHire
@@ -292,3 +370,25 @@ components:
           type: string
           enum: [asap, "1h", "24h", custom]
         notifyEmail: { type: string, nullable: true }
+    TopUpRequest:
+      type: object
+      required: [packageId]
+      properties:
+        packageId:
+          type: string
+          enum: [nitpack_100, nitpack_500, nitpack_2000]
+    ReferralInfo:
+      type: object
+      required: [code, link, referralsCount]
+      properties:
+        code: { type: string }
+        link: { type: string }
+        referralsCount: { type: integer }
+        totalBonusEarned: { type: integer }
+    ApplyReferralRequest:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          minLength: 1
