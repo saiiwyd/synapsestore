@@ -53,15 +53,16 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
     const unsubscribe = addListener(({ user: u }) => {
       const id = u?.id ?? null;
       const prev = prevUserIdRef.current;
-      // Transition: signed-out → signed-in
-      if (!prev && id && pendingActionRef.current) {
+      // Transition: signed-out → signed-in. Always close the modal; replay
+      // any pending action that was queued while the user was signed-out.
+      if (!prev && id) {
         const action = pendingActionRef.current;
         pendingActionRef.current = null;
-        // Defer slightly so any open modal can close cleanly first
-        setTimeout(() => {
-          setSignInRequest(null);
-          action();
-        }, 50);
+        setSignInRequest(null);
+        if (action) {
+          // Defer so the modal can fully unmount before the action fires
+          setTimeout(action, 50);
+        }
       }
       prevUserIdRef.current = id;
     });

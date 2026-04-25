@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { SignIn, SignUp } from "@clerk/react";
@@ -15,15 +15,16 @@ export function SignInPromptModal() {
   const isOpen = signInRequest !== null;
   const reason = signInRequest?.reason;
 
-  // Sync local mode whenever a fresh request comes in
-  if (signInRequest && signInRequest.mode !== mode && reason === signInRequest.reason) {
-    // No-op: we keep user toggle, only set on first open
-  }
+  // Whenever a fresh sign-in request comes in, reset the local mode toggle
+  // to whatever the requester asked for ("signin" vs "signup").
+  useEffect(() => {
+    if (signInRequest) {
+      setMode(signInRequest.mode);
+    }
+  }, [signInRequest]);
 
   return (
-    <AnimatePresence
-      onExitComplete={() => setMode(signInRequest?.mode ?? "signin")}
-    >
+    <AnimatePresence>
       {isOpen && (
         <motion.div
           initial={{ opacity: 0 }}
