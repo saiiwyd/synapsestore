@@ -1,27 +1,16 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Star, Users, Zap, TrendingUp } from "lucide-react";
+import { useAuth } from "@clerk/react";
+import type { Agent } from "@workspace/api-client-react";
 import { HireModal } from "./HireModal";
 
-export interface Agent {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  rating: number;
-  reviews: number;
-  users: string;
-  price: string;
-  icon: string;
-  color: string;
-  glow: string;
-  tags: string[];
-  featured?: boolean;
-}
+export type { Agent };
 
 interface AgentCardProps {
   agent: Agent;
   index: number;
+  onSignIn?: (mode?: "signin" | "signup") => void;
 }
 
 function StarRating({ rating }: { rating: number }) {
@@ -40,9 +29,18 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-export function AgentCard({ agent, index }: AgentCardProps) {
+export function AgentCard({ agent, index, onSignIn }: AgentCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const { isSignedIn } = useAuth();
+
+  const handleHireClick = () => {
+    if (!isSignedIn) {
+      onSignIn?.("signin");
+      return;
+    }
+    setIsModalOpen(true);
+  };
 
   return (
     <>
@@ -77,7 +75,6 @@ export function AgentCard({ agent, index }: AgentCardProps) {
           transition: "border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease",
         }}
       >
-        {/* Top shimmer edge */}
         <div
           className="absolute inset-x-0 top-0 h-px"
           style={{
@@ -89,7 +86,6 @@ export function AgentCard({ agent, index }: AgentCardProps) {
           }}
         />
 
-        {/* Radial bloom */}
         <div
           className="absolute inset-0 rounded-2xl pointer-events-none"
           style={{
@@ -99,7 +95,6 @@ export function AgentCard({ agent, index }: AgentCardProps) {
           }}
         />
 
-        {/* Featured badge */}
         {agent.featured && (
           <div className="absolute top-3 right-3 z-10">
             <div
@@ -118,7 +113,6 @@ export function AgentCard({ agent, index }: AgentCardProps) {
         )}
 
         <div className="p-5 relative z-10">
-          {/* Header */}
           <div className="flex items-start gap-3 mb-4">
             <div
               className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 relative overflow-hidden"
@@ -145,12 +139,10 @@ export function AgentCard({ agent, index }: AgentCardProps) {
             </div>
           </div>
 
-          {/* Description */}
           <p className="text-xs text-white/45 leading-relaxed mb-4 line-clamp-2">
             {agent.description}
           </p>
 
-          {/* Tags */}
           <div className="flex flex-wrap gap-1.5 mb-4">
             {agent.tags.map((tag) => (
               <span
@@ -167,16 +159,14 @@ export function AgentCard({ agent, index }: AgentCardProps) {
             ))}
           </div>
 
-          {/* Rating + users */}
           <div className="flex items-center justify-between mb-4">
             <StarRating rating={agent.rating} />
             <div className="flex items-center gap-1 text-[10px] text-white/30">
               <Users className="w-3 h-3" />
-              {agent.users}
+              {agent.userCount}
             </div>
           </div>
 
-          {/* Price + Hire */}
           <div className="flex items-center justify-between">
             <div>
               <span className="text-xl font-black text-white">{agent.price}</span>
@@ -185,7 +175,7 @@ export function AgentCard({ agent, index }: AgentCardProps) {
             <motion.button
               whileHover={{ scale: 1.06 }}
               whileTap={{ scale: 0.94 }}
-              onClick={() => setIsModalOpen(true)}
+              onClick={handleHireClick}
               className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-xl text-white transition-all"
               style={{
                 background: `linear-gradient(135deg, ${agent.color}cc, ${agent.color}88)`,

@@ -4,6 +4,8 @@ import {
   Search, Bell, Store, Bot, Wrench,
   Coins, Tag, Menu, X,
 } from "lucide-react";
+import { useAuth, UserButton } from "@clerk/react";
+import { useGetMe } from "@workspace/api-client-react";
 
 export type View = "home" | "marketplace" | "my-agents" | "builder" | "earnings" | "pricing";
 
@@ -21,9 +23,42 @@ const NAV_LINKS: { label: string; view: View; icon: React.ElementType }[] = [
   { label: "Pricing",     view: "pricing",      icon: Tag     },
 ];
 
+function NitBalance({ onClick, mobile }: { onClick: () => void; mobile?: boolean }) {
+  const { isSignedIn } = useAuth();
+  const { data: me } = useGetMe({ query: { enabled: !!isSignedIn } });
+  const balance = me?.balance;
+
+  const display = isSignedIn
+    ? balance?.toLocaleString() ?? "—"
+    : "100";
+
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center ${mobile ? "gap-1 px-2 py-1" : "gap-1.5 px-2.5 py-1.5"} rounded-lg transition-all hover:opacity-90`}
+      style={{
+        background: "rgba(245,158,11,0.08)",
+        border: "1px solid rgba(245,158,11,0.15)",
+      }}
+      title={isSignedIn ? "Your NIT-Coin balance" : "Sign up to claim 100 NIT free"}
+    >
+      <div
+        className={`${mobile ? "w-3.5 h-3.5 text-[8px]" : "w-4 h-4 text-[9px]"} rounded-md flex items-center justify-center font-black text-white`}
+        style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}
+      >
+        N
+      </div>
+      <span className={`${mobile ? "text-[11px]" : "text-xs"} font-bold`} style={{ color: "#f59e0b" }}>
+        {display}
+      </span>
+    </button>
+  );
+}
+
 export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
   const [search, setSearch] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { isSignedIn, isLoaded } = useAuth();
 
   const handleNav = (v: View) => {
     onNavigate(v);
@@ -43,8 +78,6 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
         }}
       >
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-3">
-
-          {/* Logo */}
           <button
             onClick={() => handleNav("home")}
             className="flex items-center gap-2 shrink-0 group"
@@ -57,10 +90,8 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
             />
           </button>
 
-          {/* Divider — desktop only */}
           <div className="hidden md:block w-px h-5 shrink-0" style={{ background: "rgba(255,255,255,0.08)" }} />
 
-          {/* Nav links — desktop */}
           <nav className="hidden md:flex items-center gap-0.5 flex-1">
             {NAV_LINKS.map((link) => {
               const isActive = activeView === link.view;
@@ -101,9 +132,7 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
             })}
           </nav>
 
-          {/* Right side — desktop */}
           <div className="hidden md:flex items-center gap-2 shrink-0 ml-auto">
-            {/* Search */}
             <div
               className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] transition-all"
               style={{
@@ -134,64 +163,80 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
               </kbd>
             </div>
 
-            {/* NIT Coins */}
-            <button
-              onClick={() => handleNav("earnings")}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all hover:opacity-90"
-              style={{
-                background: "rgba(245,158,11,0.08)",
-                border: "1px solid rgba(245,158,11,0.15)",
-              }}
-            >
-              <div
-                className="w-4 h-4 rounded-md flex items-center justify-center text-[9px] font-black text-white"
-                style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}
+            <NitBalance onClick={() => handleNav("earnings")} />
+
+            {isSignedIn && (
+              <button
+                className="w-8 h-8 flex items-center justify-center rounded-lg transition-all hover:bg-white/5 relative"
+                style={{ color: "rgba(230,237,243,0.5)" }}
               >
-                N
-              </div>
-              <span className="text-xs font-bold" style={{ color: "#f59e0b" }}>2,847</span>
-            </button>
+                <Bell className="w-4 h-4" />
+                <span
+                  className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
+                  style={{ background: "#388bfd", boxShadow: "0 0 6px rgba(56,139,253,0.8)" }}
+                />
+              </button>
+            )}
 
-            {/* Notifications */}
-            <button
-              className="w-8 h-8 flex items-center justify-center rounded-lg transition-all hover:bg-white/5 relative"
-              style={{ color: "rgba(230,237,243,0.5)" }}
-            >
-              <Bell className="w-4 h-4" />
-              <span
-                className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
-                style={{ background: "#388bfd", boxShadow: "0 0 6px rgba(56,139,253,0.8)" }}
+            {isLoaded && isSignedIn ? (
+              <UserButton
+                appearance={{
+                  elements: {
+                    avatarBox: "w-7 h-7 rounded-full",
+                    userButtonPopoverCard:
+                      "!bg-[rgba(13,17,23,0.98)] !border !border-white/10 !shadow-2xl !text-white",
+                    userButtonPopoverActionButton: "!text-white/80 hover:!bg-white/5",
+                    userButtonPopoverActionButtonText: "!text-white/80",
+                    userButtonPopoverFooter: "!bg-transparent",
+                  },
+                }}
               />
-            </button>
-
-            {/* Avatar */}
-            <button
-              onClick={() => onSignIn("signin")}
-              className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-black text-white transition-all hover:opacity-90 hover:scale-105"
-              style={{
-                background: "linear-gradient(135deg,#7c3aed,#4c1d95)",
-                boxShadow: "0 0 10px rgba(124,58,237,0.4)",
-              }}
-            >
-              D
-            </button>
+            ) : isLoaded ? (
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => onSignIn("signin")}
+                  className="px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all hover:bg-white/5"
+                  style={{ color: "rgba(230,237,243,0.7)" }}
+                >
+                  Sign in
+                </button>
+                <button
+                  onClick={() => onSignIn("signup")}
+                  className="px-3 py-1.5 rounded-lg text-[13px] font-semibold text-white transition-all"
+                  style={{
+                    background: "linear-gradient(135deg,#388bfd,#7c3aed)",
+                    boxShadow: "0 0 14px rgba(56,139,253,0.3)",
+                  }}
+                >
+                  Sign up
+                </button>
+              </div>
+            ) : (
+              <div className="w-7 h-7 rounded-full bg-white/5" />
+            )}
           </div>
 
-          {/* Mobile right — coins + hamburger */}
           <div className="flex md:hidden items-center gap-2 ml-auto shrink-0">
-            <button
-              onClick={() => handleNav("earnings")}
-              className="flex items-center gap-1 px-2 py-1 rounded-lg"
-              style={{ background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.15)" }}
-            >
-              <div className="w-3.5 h-3.5 rounded flex items-center justify-center text-[8px] font-black text-white" style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}>N</div>
-              <span className="text-[11px] font-bold" style={{ color: "#f59e0b" }}>2,847</span>
-            </button>
+            <NitBalance onClick={() => handleNav("earnings")} mobile />
+
+            {isLoaded && isSignedIn && (
+              <UserButton
+                appearance={{
+                  elements: {
+                    avatarBox: "w-8 h-8 rounded-full",
+                  },
+                }}
+              />
+            )}
 
             <button
               onClick={() => setMobileOpen((o) => !o)}
               className="w-9 h-9 flex items-center justify-center rounded-lg transition-all"
-              style={{ color: "rgba(230,237,243,0.8)", background: mobileOpen ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
+              style={{
+                color: "rgba(230,237,243,0.8)",
+                background: mobileOpen ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)",
+                border: "1px solid rgba(255,255,255,0.07)",
+              }}
             >
               {mobileOpen ? <X className="w-4.5 h-4.5" /> : <Menu className="w-4.5 h-4.5" />}
             </button>
@@ -199,11 +244,9 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
         </div>
       </header>
 
-      {/* Mobile drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -214,7 +257,6 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
               onClick={() => setMobileOpen(false)}
             />
 
-            {/* Slide-down panel */}
             <motion.div
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -229,7 +271,6 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
               }}
             >
               <div className="px-4 py-3">
-                {/* Search */}
                 <div
                   className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg mb-3"
                   style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.07)" }}
@@ -243,7 +284,6 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
                   />
                 </div>
 
-                {/* Nav links */}
                 <div className="space-y-0.5">
                   {NAV_LINKS.map((link) => {
                     const isActive = activeView === link.view;
@@ -274,23 +314,24 @@ export function AppNav({ activeView, onNavigate, onSignIn }: AppNavProps) {
                   })}
                 </div>
 
-                {/* Bottom actions */}
-                <div className="mt-3 pt-3 flex gap-2" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                  <button
-                    onClick={() => { onSignIn("signin"); setMobileOpen(false); }}
-                    className="flex-1 py-2.5 rounded-lg text-[14px] font-medium text-center transition-all"
-                    style={{ color: "rgba(230,237,243,0.75)", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
-                  >
-                    Sign in
-                  </button>
-                  <button
-                    onClick={() => { onSignIn("signup"); setMobileOpen(false); }}
-                    className="flex-1 py-2.5 rounded-lg text-[14px] font-semibold text-center text-white transition-all"
-                    style={{ background: "linear-gradient(135deg,#388bfd,#7c3aed)", boxShadow: "0 0 24px rgba(56,139,253,0.3)" }}
-                  >
-                    Sign up free
-                  </button>
-                </div>
+                {!isSignedIn && (
+                  <div className="mt-3 pt-3 flex gap-2" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                    <button
+                      onClick={() => { onSignIn("signin"); setMobileOpen(false); }}
+                      className="flex-1 py-2.5 rounded-lg text-[14px] font-medium text-center transition-all"
+                      style={{ color: "rgba(230,237,243,0.75)", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
+                    >
+                      Sign in
+                    </button>
+                    <button
+                      onClick={() => { onSignIn("signup"); setMobileOpen(false); }}
+                      className="flex-1 py-2.5 rounded-lg text-[14px] font-semibold text-center text-white transition-all"
+                      style={{ background: "linear-gradient(135deg,#388bfd,#7c3aed)", boxShadow: "0 0 24px rgba(56,139,253,0.3)" }}
+                    >
+                      Sign up free
+                    </button>
+                  </div>
+                )}
               </div>
             </motion.div>
           </>

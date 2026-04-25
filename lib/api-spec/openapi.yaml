@@ -3,20 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Synapstore API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: agents
+  - name: me
+  - name: hires
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +25,270 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /agents:
+    get:
+      operationId: listAgents
+      tags: [agents]
+      summary: List all marketplace agents
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of agents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Agent"
+  /agents/{id}:
+    get:
+      operationId: getAgent
+      tags: [agents]
+      summary: Get a single agent by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Agent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /me:
+    get:
+      operationId: getMe
+      tags: [me]
+      summary: Get the current user (creates user + wallet on first call)
+      responses:
+        "200":
+          description: Current user with wallet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUser"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /me/wallet:
+    get:
+      operationId: getWallet
+      tags: [me]
+      summary: Get current user wallet + transactions
+      responses:
+        "200":
+          description: Wallet with transactions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletWithTransactions"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /me/hires:
+    get:
+      operationId: listMyHires
+      tags: [me]
+      summary: List the current user's hires
+      responses:
+        "200":
+          description: List of hires
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HireWithAgent"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /hires:
+    post:
+      operationId: createHire
+      tags: [hires]
+      summary: Hire an agent (atomic debit + queue)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHireRequest"
+      responses:
+        "201":
+          description: Hire created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HireWithAgent"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "402":
+          description: Insufficient balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Agent not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+    Agent:
+      type: object
       required:
+        - id
+        - name
+        - description
+        - category
+        - rating
+        - reviews
+        - userCount
+        - price
+        - icon
+        - color
+        - glow
+        - tags
+        - featured
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        category: { type: string }
+        rating: { type: number }
+        reviews: { type: integer }
+        userCount: { type: string }
+        price: { type: integer }
+        icon: { type: string }
+        color: { type: string }
+        glow: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        featured: { type: boolean }
+    CurrentUser:
+      type: object
+      required: [id, balance]
+      properties:
+        id: { type: string }
+        email: { type: string, nullable: true }
+        displayName: { type: string, nullable: true }
+        balance: { type: integer }
+    Transaction:
+      type: object
+      required: [id, type, amount, label, createdAt]
+      properties:
+        id: { type: string }
+        type:
+          type: string
+          enum: [credit, debit]
+        amount: { type: integer }
+        label: { type: string }
+        hireId: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+    WalletWithTransactions:
+      type: object
+      required: [balance, transactions]
+      properties:
+        balance: { type: integer }
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+    HireWithAgent:
+      type: object
+      required:
+        - id
+        - agentId
+        - agentName
+        - agentIcon
+        - agentColor
+        - task
+        - deadline
+        - price
         - status
-
+        - createdAt
+      properties:
+        id: { type: string }
+        agentId: { type: string }
+        agentName: { type: string }
+        agentIcon: { type: string }
+        agentColor: { type: string }
+        task: { type: string }
+        contextNote: { type: string, nullable: true }
+        deadline: { type: string }
+        notifyEmail: { type: string, nullable: true }
+        price: { type: integer }
+        status:
+          type: string
+          enum: [queued, running, completed, failed]
+        result: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time, nullable: true }
+    CreateHireRequest:
+      type: object
+      required: [agentId, task]
+      properties:
+        agentId: { type: string }
+        task:
+          type: string
+          minLength: 1
+        contextNote: { type: string, nullable: true }
+        deadline:
+          type: string
+          enum: [asap, "1h", "24h", custom]
+        notifyEmail: { type: string, nullable: true }

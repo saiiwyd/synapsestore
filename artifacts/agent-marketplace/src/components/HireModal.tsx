@@ -1,7 +1,18 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Loader2, CheckCircle2, Mail, Zap, FileText } from "lucide-react";
-import type { Agent } from "./AgentCard";
+import { X, Loader2, CheckCircle2, Mail, Zap, FileText, AlertTriangle } from "lucide-react";
+import { useUser } from "@clerk/react";
+import {
+  useCreateHire,
+  useGetMe,
+  useGetWallet,
+  useListMyHires,
+  getGetMeQueryKey,
+  getGetWalletQueryKey,
+  getListMyHiresQueryKey,
+  type Agent,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface HireModalProps {
   agent: Agent;
@@ -9,31 +20,91 @@ interface HireModalProps {
   onClose: () => void;
 }
 
-type Step = "form" | "processing" | "success";
+type Step = "form" | "processing" | "success" | "error";
+type Deadline = "asap" | "1h" | "24h" | "custom";
 
 export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
+  const { user } = useUser();
+  const qc = useQueryClient();
+  const { data: me } = useGetMe();
+  const createHire = useCreateHire();
+
   const [step, setStep] = useState<Step>("form");
-  const [formData, setFormData] = useState({
+  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [formData, setFormData] = useState<{
+    task: string;
+    context: string;
+    deadline: Deadline;
+    email: string;
+  }>({
     task: "",
     context: "",
     deadline: "asap",
-    email: "",
+    email: user?.primaryEmailAddress?.emailAddress ?? "",
   });
+
+  const insufficientFunds =
+    typeof me?.balance === "number" && me.balance < agent.price;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (insufficientFunds) {
+      setErrorMessage(
+        `You need ${agent.price} NIT-Coins but only have ${me?.balance ?? 0}. Top up to continue.`,
+      );
+      setStep("error");
+      return;
+    }
     setStep("processing");
-    await new Promise((r) => setTimeout(r, 2800));
-    setStep("success");
+    setErrorMessage("");
+
+    try {
+      await createHire.mutateAsync({
+        data: {
+          agentId: agent.id,
+          task: formData.task,
+          contextNote: formData.context || null,
+          deadline: formData.deadline,
+          notifyEmail: formData.email || null,
+        },
+      });
+
+      // Refresh wallet, hires, me
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: getGetMeQueryKey() }),
+        qc.invalidateQueries({ queryKey: getGetWalletQueryKey() }),
+        qc.invalidateQueries({ queryKey: getListMyHiresQueryKey() }),
+      ]);
+
+      setStep("success");
+    } catch (err: any) {
+      const code = err?.data?.code;
+      const msg =
+        code === "insufficient_balance"
+          ? `Not enough NIT-Coins. You need ${agent.price}, balance is ${me?.balance ?? 0}.`
+          : err?.data?.error || err?.message || "Something went wrong. Please try again.";
+      setErrorMessage(msg);
+      setStep("error");
+    }
   };
 
   const handleClose = () => {
     onClose();
     setTimeout(() => {
       setStep("form");
-      setFormData({ task: "", context: "", deadline: "asap", email: "" });
+      setErrorMessage("");
+      setFormData({
+        task: "",
+        context: "",
+        deadline: "asap",
+        email: user?.primaryEmailAddress?.emailAddress ?? "",
+      });
     }, 300);
   };
+
+  // Pre-warm wallet/hires on success page so the user sees fresh data when they click "Done"
+  useGetWallet({ query: { enabled: step === "success" } });
+  useListMyHires({ query: { enabled: step === "success" } });
 
   return (
     <AnimatePresence>
@@ -45,7 +116,7 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
           transition={{ duration: 0.2 }}
           className="fixed inset-0 z-[100] flex items-center justify-center p-4"
           style={{ background: "rgba(0, 0, 0, 0.7)", backdropFilter: "blur(8px)" }}
-          onClick={(e) => e.target === e.currentTarget && step === "form" && handleClose()}
+          onClick={(e) => e.target === e.currentTarget && step !== "processing" && handleClose()}
         >
           <motion.div
             initial={{ scale: 0.92, opacity: 0, y: 20 }}
@@ -69,12 +140,7 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
 
             <AnimatePresence mode="wait">
               {step === "form" && (
-                <motion.div
-                  key="form"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
+                <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   <div className="flex items-center justify-between p-5 border-b border-white/5">
                     <div className="flex items-center gap-3">
                       <div
@@ -88,7 +154,7 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
                       </div>
                       <div>
                         <h2 className="text-sm font-bold text-white">Hire {agent.name}</h2>
-                        <p className="text-xs text-white/40">{agent.price}/task</p>
+                        <p className="text-xs text-white/40">{agent.price} NIT/task</p>
                       </div>
                     </div>
                     <button
@@ -111,10 +177,7 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
                         onChange={(e) => setFormData({ ...formData, task: e.target.value })}
                         placeholder={`e.g. "Find all refund opportunities in my last 3 months of orders"`}
                         className="w-full px-3 py-2.5 rounded-xl text-sm text-white/90 placeholder-white/20 resize-none transition-all outline-none"
-                        style={{
-                          background: "rgba(255, 255, 255, 0.04)",
-                          border: "1px solid rgba(255, 255, 255, 0.08)",
-                        }}
+                        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
                         onFocus={(e) => {
                           e.target.style.borderColor = `${agent.color}50`;
                           e.target.style.boxShadow = `0 0 0 3px ${agent.color}10`;
@@ -136,18 +199,7 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
                         onChange={(e) => setFormData({ ...formData, context: e.target.value })}
                         placeholder="Any extra info the agent should know..."
                         className="w-full px-3 py-2.5 rounded-xl text-sm text-white/90 placeholder-white/20 transition-all outline-none"
-                        style={{
-                          background: "rgba(255, 255, 255, 0.04)",
-                          border: "1px solid rgba(255, 255, 255, 0.08)",
-                        }}
-                        onFocus={(e) => {
-                          e.target.style.borderColor = `${agent.color}50`;
-                          e.target.style.boxShadow = `0 0 0 3px ${agent.color}10`;
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = "rgba(255,255,255,0.08)";
-                          e.target.style.boxShadow = "none";
-                        }}
+                        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
                       />
                     </div>
 
@@ -157,12 +209,11 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
                       </label>
                       <select
                         value={formData.deadline}
-                        onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, deadline: e.target.value as Deadline })
+                        }
                         className="w-full px-3 py-2.5 rounded-xl text-sm text-white/90 transition-all outline-none appearance-none"
-                        style={{
-                          background: "rgba(255, 255, 255, 0.04)",
-                          border: "1px solid rgba(255, 255, 255, 0.08)",
-                        }}
+                        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
                       >
                         <option value="asap" style={{ background: "#0d1117" }}>ASAP (fastest)</option>
                         <option value="1h" style={{ background: "#0d1117" }}>Within 1 hour</option>
@@ -181,37 +232,43 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="your@email.com"
                         className="w-full px-3 py-2.5 rounded-xl text-sm text-white/90 placeholder-white/20 transition-all outline-none"
-                        style={{
-                          background: "rgba(255, 255, 255, 0.04)",
-                          border: "1px solid rgba(255, 255, 255, 0.08)",
-                        }}
-                        onFocus={(e) => {
-                          e.target.style.borderColor = `${agent.color}50`;
-                          e.target.style.boxShadow = `0 0 0 3px ${agent.color}10`;
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = "rgba(255,255,255,0.08)";
-                          e.target.style.boxShadow = "none";
-                        }}
+                        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
                       />
                     </div>
 
                     <div
                       className="flex items-center justify-between px-3 py-2 rounded-xl"
                       style={{
-                        background: "rgba(255, 255, 255, 0.03)",
-                        border: "1px solid rgba(255, 255, 255, 0.06)",
+                        background: insufficientFunds
+                          ? "rgba(244,63,94,0.06)"
+                          : "rgba(255,255,255,0.03)",
+                        border: insufficientFunds
+                          ? "1px solid rgba(244,63,94,0.18)"
+                          : "1px solid rgba(255,255,255,0.06)",
                       }}
                     >
-                      <span className="text-xs text-white/40">Estimated cost</span>
-                      <span className="text-sm font-bold text-yellow-400">{agent.price} NIT</span>
+                      <span className="text-xs text-white/40">
+                        {insufficientFunds ? "Insufficient balance" : "Estimated cost"}
+                      </span>
+                      <span
+                        className="text-sm font-bold"
+                        style={{ color: insufficientFunds ? "#f87171" : "#facc15" }}
+                      >
+                        {agent.price} NIT
+                      </span>
                     </div>
+                    {typeof me?.balance === "number" && (
+                      <div className="text-[11px] text-white/40 -mt-2">
+                        Wallet balance: <span className="font-semibold text-white/70">{me.balance} NIT</span>
+                      </div>
+                    )}
 
                     <motion.button
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       type="submit"
-                      className="w-full py-3 rounded-xl text-sm font-bold text-white transition-all flex items-center justify-center gap-2"
+                      disabled={insufficientFunds}
+                      className="w-full py-3 rounded-xl text-sm font-bold text-white transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                       style={{
                         background: `linear-gradient(135deg, ${agent.color}, ${agent.color}90)`,
                         boxShadow: `0 4px 20px ${agent.color}30`,
@@ -237,39 +294,26 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
                       animate={{ rotate: 360 }}
                       transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
                       className="w-16 h-16 rounded-full"
-                      style={{
-                        border: `2px solid ${agent.color}20`,
-                        borderTopColor: agent.color,
-                      }}
+                      style={{ border: `2px solid ${agent.color}20`, borderTopColor: agent.color }}
                     />
-                    <div className="absolute inset-0 flex items-center justify-center text-2xl">
-                      {agent.icon}
-                    </div>
+                    <div className="absolute inset-0 flex items-center justify-center text-2xl">{agent.icon}</div>
                   </div>
-                  <h3 className="text-base font-bold text-white mb-2">Agent Working...</h3>
-                  <p className="text-sm text-white/40 mb-6">
-                    {agent.name} is processing your request
-                  </p>
+                  <h3 className="text-base font-bold text-white mb-2">Deploying Agent...</h3>
+                  <p className="text-sm text-white/40 mb-6">Charging wallet and queueing task</p>
                   <div className="w-full space-y-2">
-                    {["Connecting to agent network", "Analyzing your task", "Executing workflow"].map(
-                      (step, i) => (
+                    {["Verifying NIT-Coin balance", "Queueing task on agent network", "Confirming deployment"].map(
+                      (s, i) => (
                         <motion.div
-                          key={step}
+                          key={s}
                           initial={{ opacity: 0, x: -10 }}
                           animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: i * 0.7 }}
+                          transition={{ delay: i * 0.4 }}
                           className="flex items-center gap-2 text-xs text-white/40"
                         >
-                          <motion.div
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            transition={{ delay: i * 0.7 + 0.2 }}
-                          >
-                            <Loader2 className="w-3 h-3 animate-spin" style={{ color: agent.color }} />
-                          </motion.div>
-                          {step}
+                          <Loader2 className="w-3 h-3 animate-spin" style={{ color: agent.color }} />
+                          {s}
                         </motion.div>
-                      )
+                      ),
                     )}
                   </div>
                 </motion.div>
@@ -300,34 +344,28 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
                       <CheckCircle2 className="w-8 h-8 text-emerald-400" />
                     </div>
                   </motion.div>
-                  <h3 className="text-base font-bold text-white mb-2">Task Completed!</h3>
+                  <h3 className="text-base font-bold text-white mb-2">Agent Hired!</h3>
                   <p className="text-sm text-white/50 mb-6">
-                    Draft created and ready to review
+                    Your task is queued. Track progress in <span className="text-white/80 font-medium">My Agents</span>.
                   </p>
-                  <div
-                    className="w-full rounded-xl p-4 mb-6 text-left"
-                    style={{
-                      background: "rgba(52, 211, 153, 0.05)",
-                      border: "1px solid rgba(52, 211, 153, 0.15)",
-                    }}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <Mail className="w-4 h-4 text-emerald-400" />
-                      <span className="text-xs font-semibold text-emerald-400">Draft Created in Gmail</span>
+                  {formData.email && (
+                    <div
+                      className="w-full rounded-xl p-4 mb-4 text-left"
+                      style={{
+                        background: "rgba(52, 211, 153, 0.05)",
+                        border: "1px solid rgba(52, 211, 153, 0.15)",
+                      }}
+                    >
+                      <div className="flex items-center gap-2 mb-1">
+                        <Mail className="w-4 h-4 text-emerald-400" />
+                        <span className="text-xs font-semibold text-emerald-400">Notification set</span>
+                      </div>
+                      <p className="text-xs text-white/50">We'll email <span className="font-mono">{formData.email}</span> when results are ready.</p>
                     </div>
-                    <p className="text-xs text-white/50">
-                      Subject: Re: Your Request — AI Agent Response
-                    </p>
-                    <p className="text-[11px] text-white/30 mt-1">
-                      Saved to Drafts · 1 attachment
-                    </p>
-                  </div>
+                  )}
                   <div
                     className="w-full rounded-xl p-3 mb-5 flex items-center gap-2"
-                    style={{
-                      background: "rgba(251, 191, 36, 0.06)",
-                      border: "1px solid rgba(251, 191, 36, 0.12)",
-                    }}
+                    style={{ background: "rgba(251, 191, 36, 0.06)", border: "1px solid rgba(251, 191, 36, 0.12)" }}
                   >
                     <FileText className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
                     <span className="text-xs text-white/50">
@@ -346,6 +384,48 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
                   >
                     Done
                   </motion.button>
+                </motion.div>
+              )}
+
+              {step === "error" && (
+                <motion.div
+                  key="error"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="p-10 flex flex-col items-center text-center"
+                >
+                  <div
+                    className="w-16 h-16 rounded-full flex items-center justify-center mb-5"
+                    style={{
+                      background: "rgba(244,63,94,0.1)",
+                      border: "1px solid rgba(244,63,94,0.3)",
+                      boxShadow: "0 0 30px rgba(244,63,94,0.2)",
+                    }}
+                  >
+                    <AlertTriangle className="w-8 h-8 text-rose-400" />
+                  </div>
+                  <h3 className="text-base font-bold text-white mb-2">Could not deploy agent</h3>
+                  <p className="text-sm text-white/60 mb-6 max-w-xs">{errorMessage}</p>
+                  <div className="flex gap-2 w-full">
+                    <button
+                      onClick={() => setStep("form")}
+                      className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white/80 transition-all"
+                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
+                    >
+                      Back
+                    </button>
+                    <button
+                      onClick={handleClose}
+                      className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white transition-all"
+                      style={{
+                        background: "linear-gradient(135deg, #388bfd, #1f6feb)",
+                        boxShadow: "0 0 16px rgba(56,139,253,0.3)",
+                      }}
+                    >
+                      Close
+                    </button>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
