@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import {
   db,
   hiresTable,
@@ -12,6 +12,16 @@ import { logger } from "./logger";
 const POLL_INTERVAL_MS = 2_000;
 const MAX_TOKENS = 8192;
 const MODEL = "gpt-5.4";
+// A hire that has been in 'running' for longer than this is considered
+// orphaned (worker crashed / was killed mid-call) and will be failed +
+// refunded. Generous enough to cover slow LLM calls but short enough that
+// users aren't left waiting indefinitely after a deploy or OOM.
+const RUN_TIMEOUT_MS = 10 * 60 * 1000;
+// Per-LLM-call timeout. Kept comfortably under RUN_TIMEOUT_MS so that a
+// hung (but not crashed) worker aborts the request itself and falls into
+// the catch → failHire path, instead of waiting for another instance's
+// recovery sweep.
+const LLM_CALL_TIMEOUT_MS = 8 * 60 * 1000;
 
 // Platform takes 20% of every creator-agent sale. Round down so the
 // platform always gets at least the rounding cents (creator never overpaid).
@@ -27,7 +37,7 @@ let running = false;
 async function runHire(hireId: string): Promise<void> {
   const claimed = await db
     .update(hiresTable)
-    .set({ status: "running" })
+    .set({ status: "running", startedAt: new Date() })
     .where(and(eq(hiresTable.id, hireId), eq(hiresTable.status, "queued")))
     .returning();
 
@@ -58,21 +68,24 @@ async function runHire(hireId: string): Promise<void> {
     .trim();
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: MODEL,
-      max_completion_tokens: MAX_TOKENS,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-    });
+    const completion = await openai.chat.completions.create(
+      {
+        model: MODEL,
+        max_completion_tokens: MAX_TOKENS,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+      },
+      { timeout: LLM_CALL_TIMEOUT_MS },
+    );
 
     const text = completion.choices[0]?.message?.content?.trim();
     if (!text) {
       throw new Error("Empty response from model");
     }
 
-    await db.transaction(async (tx) => {
+    const transitioned = await db.transaction(async (tx) => {
       // Atomic finalisation: only credit the creator if this is the request
       // that actually transitioned the hire into 'completed'. Prevents a
       // double-payout if the worker is restarted mid-run.
@@ -82,7 +95,7 @@ async function runHire(hireId: string): Promise<void> {
         .where(and(eq(hiresTable.id, hire.id), eq(hiresTable.status, "running")))
         .returning({ id: hiresTable.id });
 
-      if (finalised.length === 0) return;
+      if (finalised.length === 0) return false;
 
       // Credit the creator (minus platform fee). Seeded agents have no
       // creator and therefore generate no payout.
@@ -106,9 +119,20 @@ async function runHire(hireId: string): Promise<void> {
           });
         }
       }
+
+      return true;
     });
 
-    logger.info({ hireId: hire.id, agentId: agent.id }, "Hire completed");
+    if (transitioned) {
+      logger.info({ hireId: hire.id, agentId: agent.id }, "Hire completed");
+    } else {
+      // Lost the race — the recovery sweep (or another instance) already
+      // failed/refunded this hire. Don't claim success.
+      logger.warn(
+        { hireId: hire.id, agentId: agent.id },
+        "Hire result discarded; row was already finalised by another worker",
+      );
+    }
   } catch (err) {
     logger.error({ err, hireId: hire.id }, "Hire failed; refunding user");
     await failHire(hire.id, hire.userId, hire.price, agent.name, errorMessage(err));
@@ -168,10 +192,72 @@ async function failHire(
   });
 }
 
+// Sweep up hires that are stuck in 'running' because the worker that
+// claimed them was killed mid-call (deploy, OOM, crash). Each stale hire
+// is failed + refunded via the existing failHire transaction, which is
+// status-guarded so it's safe to race with other API instances doing the
+// same sweep concurrently — only one will actually transition the row.
+async function recoverStaleHires(): Promise<void> {
+  try {
+    const cutoff = new Date(Date.now() - RUN_TIMEOUT_MS);
+    const stale = await db
+      .select({
+        id: hiresTable.id,
+        userId: hiresTable.userId,
+        agentId: hiresTable.agentId,
+        price: hiresTable.price,
+      })
+      .from(hiresTable)
+      .where(
+        and(
+          eq(hiresTable.status, "running"),
+          or(
+            lt(hiresTable.startedAt, cutoff),
+            // Rows missing startedAt predate this tracking (or were claimed
+            // by an older worker mid-deploy). Fall back to createdAt so we
+            // don't prematurely fail a legitimately in-flight hire during a
+            // rolling deploy — only sweep them once they're also older than
+            // the run timeout by createdAt.
+            and(
+              isNull(hiresTable.startedAt),
+              lt(hiresTable.createdAt, cutoff),
+            ),
+          ),
+        ),
+      );
+
+    for (const row of stale) {
+      const [agent] = await db
+        .select({ name: agentsTable.name })
+        .from(agentsTable)
+        .where(eq(agentsTable.id, row.agentId))
+        .limit(1);
+      const agentName = agent?.name ?? "Agent";
+      logger.warn(
+        { hireId: row.id },
+        "Recovering stale running hire (worker likely crashed); refunding user",
+      );
+      await failHire(
+        row.id,
+        row.userId,
+        row.price,
+        agentName,
+        "The agent did not finish in time. You have been refunded.",
+      );
+    }
+  } catch (err) {
+    logger.error({ err }, "Stale hire recovery failed");
+  }
+}
+
 async function pollOnce(): Promise<void> {
   if (running) return;
   running = true;
   try {
+    // Recover orphaned 'running' hires before claiming new work so users
+    // don't sit waiting behind a backlog of zombies.
+    await recoverStaleHires();
+
     const queued = await db
       .select({ id: hiresTable.id })
       .from(hiresTable)
@@ -197,6 +283,8 @@ export function startHireWorker(): void {
     void pollOnce();
   }, POLL_INTERVAL_MS);
   // Kick off immediately so newly-queued hires don't wait the full interval.
+  // pollOnce() also performs the stale-hire sweep, so any hires orphaned
+  // by the previous process get recovered on startup.
   void pollOnce();
 }
 

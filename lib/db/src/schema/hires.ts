@@ -29,6 +29,7 @@ export const hiresTable = pgTable("hires", {
   status: text("status", { enum: HIRE_STATUSES }).notNull().default("queued"),
   result: text("result"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }),
   completedAt: timestamp("completed_at", { withTimezone: true }),
 });
 
