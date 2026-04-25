@@ -24,3 +24,9 @@ id = "8RqycR5wiH5sixYrKGLIA"
 uri = "file://downloads/synapstore-source.zip"
 type = "unspecified"
 title = "Synapstore — Full Source Code (React + Vite project)"
+
+[[outputs]]
+id = "QEwAj7hzOuJMVUxIkqooy"
+uri = "file://synapstore.tar.gz"
+type = "unspecified"
+title = "Synapstore — full source (tar.gz)"
