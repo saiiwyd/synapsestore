@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Loader2, CheckCircle2, Mail, Zap, FileText, AlertTriangle } from "lucide-react";
+import { X, Loader2, CheckCircle2, Mail, Zap, FileText, AlertTriangle, Paperclip } from "lucide-react";
 import { useUser } from "@clerk/react";
+import {
+  parseAttachment,
+  buildContextWithAttachments,
+  formatBytes,
+  type ParsedAttachment,
+} from "../lib/parseAttachment";
 import {
   ApiError,
   useCreateHire,
@@ -78,6 +84,10 @@ export function HireModal({
 
   const [step, setStep] = useState<Step>("form");
   const [errorMessage, setErrorMessage] = useState<string>("");
+  const [attachments, setAttachments] = useState<ParsedAttachment[]>([]);
+  const [parsing, setParsing] = useState(false);
+  const [attachmentError, setAttachmentError] = useState<string>("");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [formData, setFormData] = useState<{
     task: string;
     context: string;
@@ -89,6 +99,33 @@ export function HireModal({
     deadline: "asap",
     email: user?.primaryEmailAddress?.emailAddress ?? "",
   });
+
+  const handleFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setAttachmentError("");
+    setParsing(true);
+    const parsed: ParsedAttachment[] = [];
+    const errors: string[] = [];
+    for (const file of Array.from(files)) {
+      try {
+        parsed.push(await parseAttachment(file));
+      } catch (err) {
+        errors.push(err instanceof Error ? err.message : String(err));
+      }
+    }
+    if (parsed.length > 0) {
+      setAttachments((prev) => [...prev, ...parsed]);
+    }
+    if (errors.length > 0) {
+      setAttachmentError(errors.join(" "));
+    }
+    setParsing(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const removeAttachment = (idx: number) => {
+    setAttachments((prev) => prev.filter((_, i) => i !== idx));
+  };
 
   // When the modal (re)opens with new prefill values (e.g. user clicked
   // "Hire again" in My Agents), seed the form with them. We only push
@@ -122,11 +159,15 @@ export function HireModal({
     setErrorMessage("");
 
     try {
+      const mergedContext = buildContextWithAttachments(
+        formData.context,
+        attachments,
+      );
       await createHire.mutateAsync({
         data: {
           agentId: agent.id,
           task: formData.task,
-          contextNote: formData.context || null,
+          contextNote: mergedContext || null,
           deadline: formData.deadline,
           notifyEmail: formData.email || null,
         },
@@ -164,6 +205,8 @@ export function HireModal({
     setTimeout(() => {
       setStep("form");
       setErrorMessage("");
+      setAttachments([]);
+      setAttachmentError("");
       setFormData({
         task: "",
         context: "",
@@ -272,6 +315,77 @@ export function HireModal({
                         className="w-full px-3 py-2.5 rounded-xl text-sm text-white/90 placeholder-white/20 transition-all outline-none"
                         style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
                       />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-xs font-semibold text-white/50 uppercase tracking-wide">
+                          Attachments
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={parsing}
+                          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white/70 hover:text-white transition-all disabled:opacity-50"
+                          style={{
+                            background: "rgba(255,255,255,0.04)",
+                            border: "1px solid rgba(255,255,255,0.08)",
+                          }}
+                        >
+                          {parsing ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Paperclip className="w-3 h-3" />
+                          )}
+                          {parsing ? "Reading…" : "Attach"}
+                        </button>
+                      </div>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        multiple
+                        accept=".pdf,.docx,.xlsx,.xls,.csv,.txt,.md,.json"
+                        onChange={(e) => void handleFiles(e.target.files)}
+                        className="hidden"
+                      />
+                      {attachments.length === 0 && !attachmentError && (
+                        <p className="text-[11px] text-white/30">
+                          PDF, Word (.docx), Excel (.xlsx), CSV, or text — max 25 MB each. Content is read locally and sent to the agent as context.
+                        </p>
+                      )}
+                      {attachments.length > 0 && (
+                        <div className="space-y-1.5">
+                          {attachments.map((a, i) => (
+                            <div
+                              key={`${a.name}-${i}`}
+                              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg"
+                              style={{
+                                background: "rgba(56,139,253,0.06)",
+                                border: "1px solid rgba(56,139,253,0.18)",
+                              }}
+                            >
+                              <FileText className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                              <div className="flex-1 min-w-0">
+                                <p className="text-xs text-white/85 truncate">{a.name}</p>
+                                <p className="text-[10px] text-white/40">
+                                  {a.kind.toUpperCase()} · {formatBytes(a.size)}
+                                  {a.truncated && " · truncated"}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => removeAttachment(i)}
+                                className="w-5 h-5 rounded-md flex items-center justify-center text-white/40 hover:text-white/80 hover:bg-white/5 transition-all shrink-0"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {attachmentError && (
+                        <p className="text-[11px] text-rose-400 mt-1">{attachmentError}</p>
+                      )}
                     </div>
 
                     <div>
