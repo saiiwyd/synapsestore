@@ -59,19 +59,17 @@ export async function ensureUser(userId: string): Promise<EnsuredUser> {
         set: { email, displayName },
       });
 
-    await tx
+    // INSERT...ON CONFLICT DO NOTHING is atomic: exactly one concurrent
+    // first-login request wins and gets a non-empty `returning()`. That
+    // winner — and only the winner — also writes the Welcome bonus tx,
+    // which prevents duplicate bonuses on a first-login race.
+    const insertedWallet = await tx
       .insert(walletsTable)
       .values({ userId, balance: STARTER_BALANCE })
-      .onConflictDoNothing();
+      .onConflictDoNothing()
+      .returning({ userId: walletsTable.userId });
 
-    // Only log the welcome bonus if we just created the wallet (no prior tx for this user)
-    const priorTx = await tx
-      .select({ id: transactionsTable.id })
-      .from(transactionsTable)
-      .where(eq(transactionsTable.userId, userId))
-      .limit(1);
-
-    if (priorTx.length === 0) {
+    if (insertedWallet.length > 0) {
       await tx.insert(transactionsTable).values({
         userId,
         type: "credit",
