@@ -2,12 +2,12 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search, Bell, Store, Bot, Wrench,
-  Coins, Tag, Menu, X,
+  Coins, Tag, Menu, X, Terminal as TerminalIcon,
 } from "lucide-react";
 import { useAuth, UserButton } from "@clerk/react";
 import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
 
-export type View = "home" | "marketplace" | "my-agents" | "builder" | "earnings" | "pricing";
+export type View = "home" | "marketplace" | "my-agents" | "builder" | "earnings" | "pricing" | "terminal";
 
 interface AppNavProps {
   activeView: View;
@@ -16,11 +16,12 @@ interface AppNavProps {
 }
 
 const NAV_LINKS: { label: string; view: View; icon: React.ElementType }[] = [
-  { label: "Marketplace", view: "marketplace", icon: Store   },
-  { label: "My Agents",   view: "my-agents",   icon: Bot     },
-  { label: "Builder",     view: "builder",      icon: Wrench  },
-  { label: "Earnings",    view: "earnings",     icon: Coins   },
-  { label: "Pricing",     view: "pricing",      icon: Tag     },
+  { label: "Marketplace", view: "marketplace", icon: Store        },
+  { label: "My Agents",   view: "my-agents",   icon: Bot          },
+  { label: "Builder",     view: "builder",     icon: Wrench       },
+  { label: "Terminal",    view: "terminal",    icon: TerminalIcon },
+  { label: "Earnings",    view: "earnings",    icon: Coins        },
+  { label: "Pricing",     view: "pricing",     icon: Tag          },
 ];
 
 function NitBalance({ onClick, mobile }: { onClick: () => void; mobile?: boolean }) {

@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import { db, agentsTable } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../lib/auth";
 import { ensureUser } from "../lib/users";
+import { buildPassportData, generateAccessKey } from "../lib/passport";
 
 const router: IRouter = Router();
 
@@ -120,6 +121,8 @@ router.post("/agents", requireAuth, async (req, res) => {
     .filter((t) => t.length > 0)
     .slice(0, 5);
 
+  const accessKey = generateAccessKey();
+
   const [created] = await db
     .insert(agentsTable)
     .values({
@@ -136,10 +139,23 @@ router.post("/agents", requireAuth, async (req, res) => {
       promptTemplate: body.prompt,
       createdByUserId: userId,
       isPublished: true,
+      accessKey,
     })
     .returning();
 
-  res.status(201).json(serializeAgent(created));
+  // Build the MCP-compatible passport from the just-inserted row
+  // (so universal_id, system_prompt, etc. are exact).
+  const passportData = buildPassportData(created);
+  await db
+    .update(agentsTable)
+    .set({ passportData })
+    .where(eq(agentsTable.id, created.id));
+
+  res.status(201).json({
+    ...serializeAgent(created),
+    accessKey,
+    passport: passportData,
+  });
 });
 
 export default router;

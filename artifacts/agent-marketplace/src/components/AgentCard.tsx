@@ -155,12 +155,25 @@ export function AgentCard({ agent, index }: AgentCardProps) {
           ))}
         </div>
 
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-3">
           <StarRating rating={agent.rating} />
           <div className="flex items-center gap-1 text-[10px] text-white/30">
             <Users className="w-3 h-3" />
             {agent.userCount}
           </div>
+        </div>
+
+        <div
+          className="flex items-center gap-1.5 mb-4 px-2 py-1 rounded-md font-mono text-[10px]"
+          style={{
+            background: "rgba(56,139,253,0.05)",
+            border: "1px solid rgba(56,139,253,0.12)",
+            color: "rgba(158,203,255,0.75)",
+          }}
+          title="Universal Passport ID — use with /summon to load this agent anywhere"
+        >
+          <span className="text-emerald-400/70 select-none">passport://</span>
+          <span className="truncate">{agent.id}</span>
         </div>
 
         <div className="flex items-center justify-between">

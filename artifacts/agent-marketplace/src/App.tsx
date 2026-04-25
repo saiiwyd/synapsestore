@@ -38,6 +38,7 @@ import { MyAgents } from "@/pages/MyAgents";
 import { Builder } from "@/pages/Builder";
 import { Earnings } from "@/pages/Earnings";
 import { Pricing } from "@/pages/Pricing";
+import { Terminal } from "@/pages/Terminal";
 import "@xyflow/react/dist/style.css";
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as
@@ -65,7 +66,8 @@ export type View =
   | "my-agents"
   | "builder"
   | "earnings"
-  | "pricing";
+  | "pricing"
+  | "terminal";
 
 const clerkAppearance = {
   theme: shadcn,
@@ -232,6 +234,7 @@ function viewFromPath(p: string): View {
   if (p.startsWith("/builder")) return "builder";
   if (p.startsWith("/earnings")) return "earnings";
   if (p.startsWith("/pricing")) return "pricing";
+  if (p.startsWith("/terminal")) return "terminal";
   return "home";
 }
 
@@ -291,6 +294,7 @@ function AppShell() {
         {view === "pricing" && (
           <Pricing onNavigate={navigateProtected} onSignIn={goAuth} />
         )}
+        {view === "terminal" && <Terminal />}
       </main>
     </div>
   );
