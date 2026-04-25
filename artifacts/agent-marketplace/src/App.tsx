@@ -173,14 +173,19 @@ function ReferralAutoApply() {
     const code = localStorage.getItem("pendingReferralCode");
     if (!code) return;
     appliedRef.current = true;
-    localStorage.removeItem("pendingReferralCode");
     applyReferral.mutate(
       { data: { code } },
       {
         onSuccess: () => {
+          localStorage.removeItem("pendingReferralCode");
           void qc.invalidateQueries({ queryKey: getGetMeQueryKey() });
           void qc.invalidateQueries({ queryKey: getGetWalletQueryKey() });
           void qc.invalidateQueries({ queryKey: getGetReferralQueryKey() });
+        },
+        onError: () => {
+          // Permanent errors (invalid_code, already_used) — clear to avoid re-attempts
+          // Transient errors keep the code so next session can retry
+          appliedRef.current = false;
         },
       },
     );
