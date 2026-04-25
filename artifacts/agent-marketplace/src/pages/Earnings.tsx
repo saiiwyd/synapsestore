@@ -248,8 +248,9 @@ function CopyButton({ text }: { text: string }) {
 
 function ReferralSection() {
   const qc = useQueryClient();
+  const { isSignedIn } = useAuth();
   const { data: referral, isLoading } = useGetReferral({
-    query: { queryKey: getGetReferralQueryKey() },
+    query: { queryKey: getGetReferralQueryKey(), enabled: !!isSignedIn },
   });
   const applyReferral = useApplyReferral();
   const [applyCode, setApplyCode] = useState("");
@@ -272,7 +273,6 @@ function ReferralSection() {
         const d = err.data as { error?: string; code?: string } | null;
         if (d?.code === "already_used") {
           setApplyError("You've already used a referral code.");
-          setApplySuccess(true);
         } else {
           setApplyError(d?.error ?? "Invalid referral code.");
         }
