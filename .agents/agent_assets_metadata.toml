@@ -12,3 +12,15 @@ id = "fVGkaoMOsAcwgLX5q6OR1"
 uri = "file://public/synapstore-github-pages.zip"
 type = "unspecified"
 title = "Synapstore — GitHub Pages ZIP (logo fixed)"
+
+[[outputs]]
+id = "9JjooCjorsOACNpw--qGr"
+uri = "file://downloads/synapstore-site.zip"
+type = "unspecified"
+title = "Synapstore — Static Site (deploy to GitHub Pages / Netlify / Vercel)"
+
+[[outputs]]
+id = "8RqycR5wiH5sixYrKGLIA"
+uri = "file://downloads/synapstore-source.zip"
+type = "unspecified"
+title = "Synapstore — Full Source Code (React + Vite project)"
