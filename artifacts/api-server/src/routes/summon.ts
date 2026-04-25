@@ -119,7 +119,8 @@ router.post("/terminal/summon/:agent_id", requireAuth, async (req, res) => {
   const { userId } = req as AuthedRequest;
   await ensureUser(userId);
 
-  const data = await ensurePassport(req.params.agent_id);
+  const agentId = String(req.params.agent_id);
+  const data = await ensurePassport(agentId);
   if (!data) {
     res.status(404).json({ error: "Agent not found", code: "not_found" });
     return;
@@ -130,13 +131,13 @@ router.post("/terminal/summon/:agent_id", requireAuth, async (req, res) => {
   const [row] = await db
     .select({ createdByUserId: agentsTable.createdByUserId })
     .from(agentsTable)
-    .where(eq(agentsTable.id, req.params.agent_id))
+    .where(eq(agentsTable.id, agentId))
     .limit(1);
   const isOwner = row?.createdByUserId === userId;
 
   res.json({
     summoned: true,
-    agent_id: req.params.agent_id,
+    agent_id: agentId,
     is_owner: isOwner,
     access_key: isOwner ? data.accessKey : "sk_pass_••••••••••••••••",
     passport: data.passport,
@@ -209,10 +210,11 @@ router.get("/me/agents/:id/credentials", requireAuth, async (req, res) => {
   const { userId } = req as AuthedRequest;
   await ensureUser(userId);
 
+  const agentId = String(req.params.id);
   const [row] = await db
     .select()
     .from(agentsTable)
-    .where(eq(agentsTable.id, req.params.id))
+    .where(eq(agentsTable.id, agentId))
     .limit(1);
 
   if (!row || row.createdByUserId !== userId) {
@@ -220,7 +222,7 @@ router.get("/me/agents/:id/credentials", requireAuth, async (req, res) => {
     return;
   }
 
-  const data = await ensurePassport(req.params.id);
+  const data = await ensurePassport(agentId);
   if (!data) {
     res.status(404).json({ error: "Agent not found", code: "not_found" });
     return;
