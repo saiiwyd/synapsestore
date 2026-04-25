@@ -148,14 +148,27 @@ router.get("/me/referral", async (req, res) => {
     for (let attempt = 0; attempt < 5; attempt++) {
       const candidate = generateReferralCode();
       try {
-        await db
+        // WHERE referral_code IS NULL ensures concurrent first-loads don't overwrite
+        const updated = await db
           .update(usersTable)
           .set({ referralCode: candidate })
-          .where(and(eq(usersTable.id, userId)));
-        code = candidate;
-        break;
+          .where(and(eq(usersTable.id, userId), isNull(usersTable.referralCode)))
+          .returning({ referralCode: usersTable.referralCode });
+        if (updated.length > 0) {
+          code = candidate;
+          break;
+        } else {
+          // Another request already set a code — re-fetch it
+          const [fresh] = await db
+            .select({ referralCode: usersTable.referralCode })
+            .from(usersTable)
+            .where(eq(usersTable.id, userId))
+            .limit(1);
+          code = fresh?.referralCode ?? null;
+          break;
+        }
       } catch {
-        // collision — retry
+        // unique collision — retry with new candidate
       }
     }
   }

@@ -22,6 +22,8 @@ import {
   useGetMe,
   getGetMeQueryKey,
   useApplyReferral,
+  getGetWalletQueryKey,
+  getGetReferralQueryKey,
 } from "@workspace/api-client-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -163,6 +165,7 @@ function EnsureUserBootstrap() {
 function ReferralAutoApply() {
   const { isSignedIn } = useAuth();
   const applyReferral = useApplyReferral();
+  const qc = useQueryClient();
   const appliedRef = useRef(false);
 
   useEffect(() => {
@@ -171,8 +174,17 @@ function ReferralAutoApply() {
     if (!code) return;
     appliedRef.current = true;
     localStorage.removeItem("pendingReferralCode");
-    applyReferral.mutate({ data: { code } });
-  }, [isSignedIn, applyReferral]);
+    applyReferral.mutate(
+      { data: { code } },
+      {
+        onSuccess: () => {
+          void qc.invalidateQueries({ queryKey: getGetMeQueryKey() });
+          void qc.invalidateQueries({ queryKey: getGetWalletQueryKey() });
+          void qc.invalidateQueries({ queryKey: getGetReferralQueryKey() });
+        },
+      },
+    );
+  }, [isSignedIn, applyReferral, qc]);
 
   return null;
 }
