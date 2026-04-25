@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Loader2, CheckCircle2, Mail, Zap, FileText, AlertTriangle } from "lucide-react";
 import { useUser } from "@clerk/react";
@@ -33,12 +33,22 @@ interface HireModalProps {
   agent: Agent;
   isOpen: boolean;
   onClose: () => void;
+  /** Pre-fill the task field (used by "Hire again" from My Agents). */
+  initialTask?: string;
+  /** Pre-fill the additional-context field. */
+  initialContext?: string;
 }
 
 type Step = "form" | "processing" | "success" | "error";
 type Deadline = "asap" | "1h" | "24h" | "custom";
 
-export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
+export function HireModal({
+  agent,
+  isOpen,
+  onClose,
+  initialTask,
+  initialContext,
+}: HireModalProps) {
   const { user } = useUser();
   const qc = useQueryClient();
   const { data: me } = useGetMe({ query: { queryKey: getGetMeQueryKey() } });
@@ -74,11 +84,27 @@ export function HireModal({ agent, isOpen, onClose }: HireModalProps) {
     deadline: Deadline;
     email: string;
   }>({
-    task: "",
-    context: "",
+    task: initialTask ?? "",
+    context: initialContext ?? "",
     deadline: "asap",
     email: user?.primaryEmailAddress?.emailAddress ?? "",
   });
+
+  // When the modal (re)opens with new prefill values (e.g. user clicked
+  // "Hire again" in My Agents), seed the form with them. We only push
+  // prefill into the form on the open-transition so we don't trample
+  // edits the user has already started.
+  const wasOpenRef = useRef(isOpen);
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      setFormData((prev) => ({
+        ...prev,
+        task: initialTask ?? "",
+        context: initialContext ?? "",
+      }));
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen, initialTask, initialContext]);
 
   const insufficientFunds =
     typeof me?.balance === "number" && me.balance < agent.price;

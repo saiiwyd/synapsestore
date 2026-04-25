@@ -19,14 +19,20 @@ interface SignInRequest {
   onSuccess?: () => void;
 }
 
+export interface HirePrefill {
+  task?: string;
+  context?: string;
+}
+
 interface AuthGateState {
   signInRequest: SignInRequest | null;
   hireAgentId: string | null;
+  hirePrefill: HirePrefill | null;
   /** Open the sign-in modal. If user is already signed-in, runs onSuccess immediately. */
   requestSignIn: (req: SignInRequest) => void;
   closeSignIn: () => void;
-  /** Open the hire-agent modal for the given agentId */
-  openHire: (agentId: string) => void;
+  /** Open the hire-agent modal for the given agentId, optionally pre-filling task/context */
+  openHire: (agentId: string, prefill?: HirePrefill) => void;
   closeHire: () => void;
   /** Convenience: if signed in run action, else open modal that runs action after sign-in */
   withAuth: (mode: Mode, action: () => void, reason?: string) => void;
@@ -44,6 +50,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
   const { addListener, user } = useClerk();
   const [signInRequest, setSignInRequest] = useState<SignInRequest | null>(null);
   const [hireAgentId, setHireAgentId] = useState<string | null>(null);
+  const [hirePrefill, setHirePrefill] = useState<HirePrefill | null>(null);
 
   // Pending action that should fire on next sign-in transition
   const pendingActionRef = useRef<(() => void) | null>(null);
@@ -87,12 +94,14 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
     setSignInRequest(null);
   }, []);
 
-  const openHire = useCallback((agentId: string) => {
+  const openHire = useCallback((agentId: string, prefill?: HirePrefill) => {
     setHireAgentId(agentId);
+    setHirePrefill(prefill ?? null);
   }, []);
 
   const closeHire = useCallback(() => {
     setHireAgentId(null);
+    setHirePrefill(null);
   }, []);
 
   const withAuth = useCallback(
@@ -111,13 +120,14 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
     () => ({
       signInRequest,
       hireAgentId,
+      hirePrefill,
       requestSignIn,
       closeSignIn,
       openHire,
       closeHire,
       withAuth,
     }),
-    [signInRequest, hireAgentId, requestSignIn, closeSignIn, openHire, closeHire, withAuth],
+    [signInRequest, hireAgentId, hirePrefill, requestSignIn, closeSignIn, openHire, closeHire, withAuth],
   );
 
   return <AuthGateContext.Provider value={value}>{children}</AuthGateContext.Provider>;

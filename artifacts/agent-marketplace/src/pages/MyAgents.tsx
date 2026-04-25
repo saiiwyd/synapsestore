@@ -1,16 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   CheckCircle2,
   Clock,
   AlertCircle,
   TrendingUp,
-  Play,
   Pause,
   RefreshCw,
   Plus,
   Loader2,
   LogIn,
+  ChevronRight,
 } from "lucide-react";
 import { useAuth } from "@clerk/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -21,6 +21,8 @@ import {
   getGetWalletQueryKey,
   type HireWithAgent,
 } from "@workspace/api-client-react";
+import { useAuthGate } from "@/state/AuthGate";
+import { HireResultModal } from "@/components/HireResultModal";
 
 interface MyAgentsProps {
   onSignIn?: (mode?: "signin" | "signup") => void;
@@ -50,6 +52,8 @@ function relativeTime(iso: string | null | undefined): string {
 export function MyAgents({ onSignIn }: MyAgentsProps) {
   const { isSignedIn, isLoaded } = useAuth();
   const queryClient = useQueryClient();
+  const { openHire } = useAuthGate();
+  const [resultHireId, setResultHireId] = useState<string | null>(null);
   const { data: hires, isLoading } = useListMyHires({
     query: {
       queryKey: getListMyHiresQueryKey(),
@@ -92,6 +96,27 @@ export function MyAgents({ onSignIn }: MyAgentsProps) {
   const completedCount = hires?.filter((h) => h.status === "completed").length ?? 0;
   const runningCount = hires?.filter((h) => h.status === "running" || h.status === "queued").length ?? 0;
   const totalSpent = hires?.reduce((sum, h) => sum + (h.price ?? 0), 0) ?? 0;
+
+  // Resolve the currently-selected hire from the latest list so the modal
+  // stays in sync if the underlying data refreshes (e.g. a queued hire
+  // transitioning to completed while the user has it open).
+  const selectedHire =
+    resultHireId ? hires?.find((h) => h.id === resultHireId) ?? null : null;
+
+  // If the selection no longer exists (e.g. the hire was deleted), close the modal.
+  useEffect(() => {
+    if (resultHireId && hires && !hires.some((h) => h.id === resultHireId)) {
+      setResultHireId(null);
+    }
+  }, [resultHireId, hires]);
+
+  const handleHireAgain = (hire: HireWithAgent) => {
+    setResultHireId(null);
+    openHire(hire.agentId, {
+      task: hire.task,
+      context: hire.contextNote ?? undefined,
+    });
+  };
 
   return (
     <div className="flex-1 overflow-y-auto relative aurora-agents">
@@ -254,14 +279,44 @@ export function MyAgents({ onSignIn }: MyAgentsProps) {
                   const config = STATUS_CONFIG[hire.status] ?? STATUS_CONFIG.queued;
                   const StatusIcon = config.icon;
                   const completedTime = relativeTime(hire.completedAt);
+                  const isOpenable =
+                    hire.status === "completed" || hire.status === "failed";
+
+                  const openRow = () => setResultHireId(hire.id);
+
                   return (
                     <motion.div
                       key={hire.id}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.15 + i * 0.06 }}
-                      className="rounded-xl p-4 group hover:border-white/10 transition-all"
-                      style={{ background: "rgba(17,20,28,0.92)", border: "1px solid rgba(255,255,255,0.06)" }}
+                      className={`w-full rounded-xl p-4 group transition-all outline-none ${
+                        isOpenable
+                          ? "cursor-pointer hover:border-white/15 hover:bg-white/[0.015] focus-visible:ring-2 focus-visible:ring-white/20"
+                          : ""
+                      }`}
+                      style={{
+                        background: "rgba(17,20,28,0.92)",
+                        border: "1px solid rgba(255,255,255,0.06)",
+                      }}
+                      role={isOpenable ? "button" : undefined}
+                      tabIndex={isOpenable ? 0 : undefined}
+                      aria-label={
+                        isOpenable
+                          ? `View result for ${hire.agentName}`
+                          : undefined
+                      }
+                      onClick={isOpenable ? openRow : undefined}
+                      onKeyDown={
+                        isOpenable
+                          ? (e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                openRow();
+                              }
+                            }
+                          : undefined
+                      }
                     >
                       <div className="flex items-center gap-4">
                         <div
@@ -306,36 +361,53 @@ export function MyAgents({ onSignIn }: MyAgentsProps) {
                             </p>
                           </div>
                           {hire.status === "running" && (
-                            <button
-                              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/5"
+                            <div
+                              className="w-8 h-8 rounded-lg flex items-center justify-center"
                               style={{ color: "rgba(230,237,243,0.3)", border: "1px solid rgba(255,255,255,0.06)" }}
+                              aria-hidden="true"
                             >
                               <Pause className="w-3.5 h-3.5" />
-                            </button>
+                            </div>
                           )}
-                          {hire.status === "completed" && (
-                            <button
-                              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/5"
-                              style={{ color: "rgba(230,237,243,0.3)", border: "1px solid rgba(255,255,255,0.06)" }}
+                          {isOpenable && (
+                            <div
+                              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all group-hover:bg-white/5 group-hover:text-white/70"
+                              style={{ color: "rgba(230,237,243,0.35)", border: "1px solid rgba(255,255,255,0.06)" }}
+                              aria-hidden="true"
                             >
-                              <Play className="w-3.5 h-3.5" />
-                            </button>
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </div>
                           )}
                         </div>
                       </div>
 
-                      {hire.result && (
+                      {isOpenable && (
                         <div
-                          className="mt-3 p-3 rounded-lg text-xs leading-relaxed whitespace-pre-wrap"
+                          className="mt-3 px-3 py-2 rounded-lg flex items-center justify-between gap-3 text-xs"
                           style={{
-                            background: "rgba(0,0,0,0.25)",
+                            background: "rgba(0,0,0,0.22)",
                             border: `1px solid ${config.border}`,
-                            color: hire.status === "failed" ? config.color : "rgba(230,237,243,0.85)",
-                            maxHeight: 320,
-                            overflowY: "auto",
                           }}
                         >
-                          {hire.result}
+                          <span
+                            className="truncate"
+                            style={{
+                              color:
+                                hire.status === "failed"
+                                  ? config.color
+                                  : "rgba(230,237,243,0.7)",
+                            }}
+                          >
+                            {hire.status === "failed"
+                              ? `Run failed — refunded ${hire.price} NIT`
+                              : (hire.result?.split("\n")[0] ?? "Result ready")}
+                          </span>
+                          <span
+                            className="shrink-0 text-[10px] font-semibold uppercase tracking-wider"
+                            style={{ color: config.color }}
+                          >
+                            View →
+                          </span>
                         </div>
                       )}
                     </motion.div>
@@ -346,6 +418,13 @@ export function MyAgents({ onSignIn }: MyAgentsProps) {
           </>
         )}
       </div>
+
+      <HireResultModal
+        hire={selectedHire}
+        isOpen={!!selectedHire}
+        onClose={() => setResultHireId(null)}
+        onHireAgain={handleHireAgain}
+      />
     </div>
   );
 }
