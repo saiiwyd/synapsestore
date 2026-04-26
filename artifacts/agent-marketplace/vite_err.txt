@@ -1,0 +1,12 @@
+[31mfailed to load config from C:\Users\Saiyam Bansal\Downloads\Agent-Forge\artifacts\agent-marketplace\vite.config.ts[39m
+[31merror when starting dev server:
+Error: PORT environment variable is required but was not provided.
+    at file:///C:/Users/Saiyam%20Bansal/Downloads/Agent-Forge/artifacts/agent-marketplace/node_modules/.vite-temp/vite.config.ts.timestamp-1777165364032-f3ce7c76bf9f6.mjs:10:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:271:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:547:26)
+    at async loadConfigFromBundledFile (file:///C:/Users/Saiyam%20Bansal/Downloads/Agent-Forge/node_modules/.pnpm/vite@7.3.2_@types+node@25.3_c373a534d96a187d1d51fc2c1d515988/node_modules/vite/dist/node/chunks/config.js:35920:12)
+    at async bundleAndLoadConfigFile (file:///C:/Users/Saiyam%20Bansal/Downloads/Agent-Forge/node_modules/.pnpm/vite@7.3.2_@types+node@25.3_c373a534d96a187d1d51fc2c1d515988/node_modules/vite/dist/node/chunks/config.js:35808:17)
+    at async loadConfigFromFile (file:///C:/Users/Saiyam%20Bansal/Downloads/Agent-Forge/node_modules/.pnpm/vite@7.3.2_@types+node@25.3_c373a534d96a187d1d51fc2c1d515988/node_modules/vite/dist/node/chunks/config.js:35775:42)
+    at async resolveConfig (file:///C:/Users/Saiyam%20Bansal/Downloads/Agent-Forge/node_modules/.pnpm/vite@7.3.2_@types+node@25.3_c373a534d96a187d1d51fc2c1d515988/node_modules/vite/dist/node/chunks/config.js:35424:22)
+    at async _createServer (file:///C:/Users/Saiyam%20Bansal/Downloads/Agent-Forge/node_modules/.pnpm/vite@7.3.2_@types+node@25.3_c373a534d96a187d1d51fc2c1d515988/node_modules/vite/dist/node/chunks/config.js:25365:67)
+    at async CAC.<anonymous> (file:///C:/Users/Saiyam%20Bansal/Downloads/Agent-Forge/node_modules/.pnpm/vite@7.3.2_@types+node@25.3_c373a534d96a187d1d51fc2c1d515988/node_modules/vite/dist/node/cli.js:572:18)[39m
